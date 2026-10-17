@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: 'postgres:latest'
+    environment:
+      - 'POSTGRES_DB=mydatabase'
+      - 'POSTGRES_PASSWORD=secret'
+      - 'POSTGRES_USER=myuser'
+    ports:
+      - '5432'
+  rabbitmq:
+    image: 'rabbitmq:latest'
+    environment:
+      - 'RABBITMQ_DEFAULT_PASS=secret'
+      - 'RABBITMQ_DEFAULT_USER=myuser'
+    ports:
+      - '5672'
+  garage:
+    image: 'dxflrs/garage:v2.4.1'
+    command: ['/garage', 'server', '--single-node', '--default-bucket']
+    environment:
+      - 'GARAGE_RPC_SECRET=d8169fdc570ac1c1f95ca4c5ad8da020db220d73f834c4428ae452ee54f18795'
+      - 'GARAGE_ADMIN_TOKEN=sv9M9M2l5mJWqsXtPbuT6V0IXaTLBEizWLwro8B825A='
+      - 'GARAGE_DEFAULT_ACCESS_KEY=GKc3b23699bf4e90d9c136fca4af95af73'
+      - 'GARAGE_DEFAULT_SECRET_KEY=1ad0f60ab53c97527508189bcb348c2b4d8a69177f4e421bb1cbe9d7fdf6e9e2'
+      - 'GARAGE_DEFAULT_BUCKET=cleanroom'
+    ports:
+      - '3900:3900'
+      - '3903:3903'
+    volumes:
+      - './garage/garage.toml:/etc/garage.toml:ro'
+      - 'garage-meta:/var/lib/garage/meta'
+      - 'garage-data:/var/lib/garage/data'
+
+volumes:
+  garage-meta:
+  garage-data:
