@@ -1,0 +1,99 @@
+# Local Ory Kratos (based on the v26.2.0 email-password quickstart).
+# The DSN is passed as an env var from compose.yaml. UI pages are served by the Vite dev server,
+# which also proxies /kratos/* to the public API, so the browser stays same-origin (no CORS).
+version: v0.13.0
+
+serve:
+  public:
+    base_url: http://localhost:5173/kratos/
+  admin:
+    base_url: http://localhost:4434/
+
+selfservice:
+  default_browser_return_url: http://localhost:5173/
+  allowed_return_urls:
+    - http://localhost:5173
+
+  methods:
+    password:
+      enabled: true
+    code:
+      enabled: true
+    totp:
+      enabled: true
+      config:
+        issuer: cleanroom
+    lookup_secret:
+      enabled: true
+
+  flows:
+    error:
+      ui_url: http://localhost:5173/error
+
+    settings:
+      ui_url: http://localhost:5173/settings
+      privileged_session_max_age: 15m
+      required_aal: highest_available
+
+    recovery:
+      enabled: true
+      ui_url: http://localhost:5173/recovery
+      use: code
+      notify_unknown_recipients: false
+
+    verification:
+      enabled: true
+      ui_url: http://localhost:5173/verification
+      use: code
+      notify_unknown_recipients: false
+      after:
+        default_browser_return_url: http://localhost:5173/
+
+    logout:
+      after:
+        default_browser_return_url: http://localhost:5173/login
+
+    login:
+      ui_url: http://localhost:5173/login
+      lifespan: 10m
+
+    registration:
+      ui_url: http://localhost:5173/registration
+      lifespan: 10m
+      after:
+        password:
+          hooks:
+            - hook: session
+            - hook: show_verification_ui
+
+log:
+  level: debug
+  format: text
+  leak_sensitive_values: true
+
+secrets:
+  cookie:
+    - b2cba4449089ff67cd469bd3a43e1cd88c1a7eb6558464101b309d4aa48f6bce
+  cipher:
+    - 01db776be517c1a74956df15f8875b87
+
+ciphers:
+  algorithm: xchacha20-poly1305
+
+hashers:
+  algorithm: bcrypt
+  bcrypt:
+    cost: 8
+
+identity:
+  default_schema_id: default
+  schemas:
+    - id: default
+      url: file:///etc/config/kratos/identity.schema.json
+
+courier:
+  smtp:
+    connection_uri: smtps://test:test@mailslurper:1025/?skip_ssl_verify=true
+
+feature_flags:
+  use_continue_with_transitions: true

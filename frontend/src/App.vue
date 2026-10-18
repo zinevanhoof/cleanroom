@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
+import { Toaster } from "@/components/ui/sonner"
+import "vue-sonner/style.css"
 </script>
 
 <template>
-  <HelloWorld />
+  <RouterView />
+  <Toaster />
 </template>
