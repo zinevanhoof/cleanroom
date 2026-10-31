@@ -19,17 +19,35 @@ services:
   garage:
     image: 'dxflrs/garage:v2.4.1'
     command: ['/garage', 'server', '--single-node', '--default-bucket']
-    environment:
-      - 'GARAGE_RPC_SECRET=d8169fdc570ac1c1f95ca4c5ad8da020db220d73f834c4428ae452ee54f18795'
-      - 'GARAGE_ADMIN_TOKEN=sv9M9M2l5mJWqsXtPbuT6V0IXaTLBEizWLwro8B825A='
-      - 'GARAGE_DEFAULT_ACCESS_KEY=GKc3b23699bf4e90d9c136fca4af95af73'
-      - 'GARAGE_DEFAULT_SECRET_KEY=1ad0f60ab53c97527508189bcb348c2b4d8a69177f4e421bb1cbe9d7fdf6e9e2'
-      - 'GARAGE_DEFAULT_BUCKET=cleanroom'
+    environment: &garage-env
+      GARAGE_RPC_SECRET: 'd8169fdc570ac1c1f95ca4c5ad8da020db220d73f834c4428ae452ee54f18795'
+      GARAGE_ADMIN_TOKEN: 'sv9M9M2l5mJWqsXtPbuT6V0IXaTLBEizWLwro8B825A='
+      GARAGE_DEFAULT_ACCESS_KEY: 'GKc3b23699bf4e90d9c136fca4af95af73'
+      GARAGE_DEFAULT_SECRET_KEY: '1ad0f60ab53c97527508189bcb348c2b4d8a69177f4e421bb1cbe9d7fdf6e9e2'
+      GARAGE_DEFAULT_BUCKET: 'uploads'
     ports:
       - '3900:3900'
       - '3903:3903'
     volumes:
       - './garage/garage.toml:/etc/garage.toml:ro'
+  # Creates the lake/exports buckets and the CORS rule on uploads (see garage/init.sh). Idempotent.
+  # Stays running and turns healthy once done, so `docker compose up --wait` (Spring Boot) waits for it.
+  garage-init:
+    image: 'curlimages/curl:8.17.0'
+    entrypoint: ['/bin/sh', '/init.sh']
+    environment:
+      <<: *garage-env
+      CORS_ORIGIN: 'http://localhost:5173'
+    volumes:
+      - './garage/init.sh:/init.sh:ro'
+    depends_on:
+      - garage
+    healthcheck:
+      test: ['CMD', 'test', '-f', '/tmp/ready']
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    restart: on-failure
   kratos-migrate:
     image: 'oryd/kratos:v26.2.0'
     command: ['-c', '/etc/config/kratos/kratos.yml', 'migrate', 'sql', '-e', '--yes']

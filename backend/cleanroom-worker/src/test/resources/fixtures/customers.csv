@@ -1,0 +1,203 @@
+id,first_name,last_name,email,signup_date,last_login,age,balance,is_active,country
+1,Liam,Janssens,liam.janssens1@example.com,2023-01-02,2024-03-01 09:01:00,19,37.25,false,Belgium
+2,Olivia,Maes,olivia.maes2@example.com,2023-01-03,2024-03-01 10:02:00,20,74.50,yes,Belgium
+3,Noah,Jacobs,noah.jacobs3@example.com,2023-01-04,,21,111.75,no,Belgium
+4,Ava,Mertens,ava.mertens4@example.com,2023-01-05,2024-03-01 12:04:00,22,148.00,1,Belgium
+5,Lucas,Willems,lucas.willems5@example.com,2023-01-06,2024-03-01 13:05:00,23,185.25,0,Belgium
+6,Mia,Claes,mia.claes6@example.com,2023-01-07,,24,222.50,TRUE,belgium
+7,Louis,Goossens,louis.goossens7@example.com,2023-01-08,2024-03-01 15:07:00,25,259.75,f, Belgium 
+8,Lena,Wouters,lena.wouters8@example.com,2023-01-09,2024-03-01 16:08:00,26,296.00,true,Belgie
+9,Arthur,De Smet,arthur.desmet9@example.com,2023-01-10,,27,333.25,false,BE
+10,Julie,"Van Damme,
+Jr.","julie.vandamme,
+jr.10@example.com",11/01/2023,2024-03-01 18:10:00,28,370.50,yes,Netherlands
+11,Victor,Lambert,victor.lambert11@example.com,2023-01-12,2024-03-01 19:11:00,29,407.75,no,Netherlands
+12,Sara,Peeters,sara.peeters12@example.com,2023-01-13,,30,444.00,1,Netherlands
+13,Jules,Janssens,jules.janssens13@example.com,2023-01-14,2024-03-01 21:13:00,31,481.25,0,Netherlands
+14,Nora,Maes,nora.maes14@example.com,2023-01-15,2024-03-01 22:14:00,32,518.50,TRUE,netherland
+15,Emma,Jacobs,emma.jacobs15@example.com,2023-01-16,,33,555.75,f,NL
+16,Liam,Mertens,liam.mertens16@example.com,2023-01-17,2024-03-02 00:16:00,34,592.00,true,Germany
+17,Olivia,Willems,olivia.willems17@example.com,2023-01-18,2024-03-02 01:17:00,35,629.25,false,Germany
+18,Noah,Claes,noah.claes18@example.com,2023-01-19,,36,666.50,yes,Germany
+19,Ava,Goossens,ava.goossens19@example.com,2023-01-20,2024-03-02 03:19:00,37,703.75,no,Germany
+20,Lucas,Wouters,lucas.wouters20@example.com,21/01/2023,2024-03-02 04:20:00,n/a,740.00,1,Germany
+21,Mia,De Smet,mia.desmet21@example.com,2023-01-22,,39,777.25,0,germany
+22,Louis,Dubois,louis.dubois22@example.com,2023-01-23,2024-03-02 06:22:00,40,814.50,TRUE,germany
+23,Lena,Lambert,lena.lambert23@example.com,2023-01-24,2024-03-02 07:23:00,41,851.75,f,France
+24,Arthur,Peeters,arthur.peeters24@example.com,2023-01-25,,42,888.00,true,France
+25,Julie,Janssens,julie.janssens25@example.com,,2024-03-02 09:25:00,43,925.25,false,France
+26,Victor,Maes,victor.maes26@example.com,2023-01-27,2024-03-02 10:26:00,44,962.50,yes,France
+27,Sara,Jacobs,sara.jacobs27@example.com,2023-01-28,,45,999.75,no,France
+28,Jules,Mertens,jules.mertens28@example.com,2023-01-29,2024-03-02 12:28:00,46,36.00,1,France
+29,Nora,Willems,nora.willems29@example.com,2023-01-30,2024-03-02 13:29:00,47,73.25,0,  
+30,Emma,Claes,emma.claes30@example.com,31/01/2023,,48,110.50,TRUE,Belgium
+31,Liam,Goossens,liam.goossens31@example.com,2023-02-01,2024-03-02 15:31:00,49,147.75,f,Belgium
+32,Olivia,Wouters,olivia.wouters32@example.com,2023-02-02,2024-03-02 16:32:00,50,184.00,true,Belgium
+33,Noah,De Smet,,2023-02-03,,51,221.25,false,Belgium
+34,Ava,Dubois,ava.dubois34@example.com,2023-02-04,2024-03-02 18:34:00,52,258.50,yes,belgium
+35,Lucas,Lambert,lucas.lambert35@example.com,2023-02-05,2024-03-02 19:35:00,53,295.75,no,belgium
+36,Mia,Peeters,mia.peeters36@example.com,2023-02-06,,54,332.00,1,Belgie
+37,Louis,Janssens,louis.janssens37@example.com,2023-02-07,2024-03-02 21:37:00,55,369.25,0,België
+38,Lena,Maes,lena.maes38@example.com,2023-02-08,2024-03-02 22:38:00,56,406.50,TRUE,BE
+39,Arthur,Jacobs,arthur.jacobs39@example.com,2023-02-09,,57,443.75,f,Netherlands
+40,Julie,Mertens,not-an-email,10/02/2023,2024-03-03 00:40:00,n/a,480.00,true,Netherlands
+41,Victor,Willems,victor.willems41@example.com,2023-02-11,2024-03-03 01:41:00,59,517.25,false,Netherlands
+42,Sara,Claes,sara.claes42@example.com,2023-02-12,,60,554.50,yes,Netherlands
+43,Jules,Goossens,jules.goossens43@example.com,2023-02-13,2024-03-03 03:43:00,61,591.75,no,netherland
+44,Nora,Wouters,nora.wouters44@example.com,2023-02-14,2024-03-03 04:44:00,62,628.00,1,Germany
+45,Emma,De Smet,emma.desmet45@example.com,2023-02-15,,,665.25,0,Germany
+46,Liam,Dubois,liam.dubois46@example.com,2023-02-16,2024-03-03 06:46:00,64,702.50,TRUE,Germany
+47,Olivia,Lambert,olivia.lambert47@example.com,2023-02-17,2024-03-03 07:47:00,65,739.75,f,Germany
+48,Noah,Peeters,noah.peeters48@example.com,2023-02-18,,66,776.00,true,Germany
+49,Ava,Janssens,ava.janssens49@example.com,2023-02-19,2024-03-03 09:49:00,67,813.25,false,Germany
+50,,Maes,x.maes50@example.com,,2024-03-03 10:50:00,68,850.50,yes,germany
+51,Mia,Jacobs,mia.jacobs51@example.com,2023-02-21,,69,887.75,no,France
+52,Louis,Mertens,louis.mertens52@example.com,2023-02-22,2024-03-03 12:52:00,70,924.00,1,France
+53,Lena,Willems,lena.willems53@example.com,2023-02-23,2024-03-03 13:53:00,71,961.25,0,France
+54,Arthur,Claes,arthur.claes54@example.com,2023-02-24,,72,998.50,TRUE,France
+55,Julie,Goossens,julie.goossens55@example.com,2023-02-25,2024-03-03 15:55:00,73,35.75,f,France
+56,Victor,Wouters,victor.wouters56@example.com,2023-02-26,2024-03-03 16:56:00,74,72.00,true,France
+57,Sara,De Smet,sara.desmet57@example.com,2023-02-27,,75,109.25,false,
+58,Jules,Dubois,jules.dubois58@example.com,2023-02-28,2024-03-03 18:58:00,76,146.50,yes,  
+59,Nora,Lambert,nora.lambert59@example.com,2023-03-01,2024-03-03 19:59:00,77,183.75,no,Belgium
+60,Emma,Peeters,emma.peeters60@example.com,02/03/2023,,n/a,220.00,1,Belgium
+61,Liam,Janssens,liam.janssens61@example.com,2023-03-03,2024-03-03 22:01:00,19,257.25,0,Belgium
+62,Olivia,Maes,olivia.maes62@example.com,2023-03-04,2024-03-03 23:02:00,20,294.50,TRUE,Belgium
+63,Noah,Jacobs,noah.jacobs63@example.com,2023-03-05,,21,331.75,f,belgium
+64,Ava,Mertens,ava.mertens64@example.com,2023-03-06,2024-03-04 01:04:00,22,368.00,true, Belgium 
+65,Lucas,Willems,lucas.willems65@example.com,2023-03-07,2024-03-04 02:05:00,23,405.25,false,Belgie
+66,Mia,Claes,,2023-03-08,,24,442.50,yes,BE
+67,Louis,Goossens,louis.goossens67@example.com,2023-03-09,2024-03-04 04:07:00,25,479.75,no,Netherlands
+68,Lena,Wouters,lena.wouters68@example.com,2023-03-10,2024-03-04 05:08:00,26,516.00,1,Netherlands
+69,Arthur,De Smet,arthur.desmet69@example.com,2023-03-11,,27,553.25,0,Netherlands
+70,Julie,Dubois,julie.dubois70@example.com,12/03/2023,2024-03-04 07:10:00,28,590.50,TRUE,Netherlands
+71,Victor,Lambert,victor.lambert71@example.com,2023-03-13,2024-03-04 08:11:00,29,627.75,f,netherland
+72,Sara,Peeters,sara.peeters72@example.com,2023-03-14,,30,664.00,true,NL
+73,Jules,Janssens,jules.janssens73@example.com,2023-03-15,2024-03-04 10:13:00,31,701.25,false,Germany
+74,Nora,Maes,nora.maes74@example.com,2023-03-16,2024-03-04 11:14:00,32,738.50,yes,Germany
+75,Emma,Jacobs,emma.jacobs75@example.com,,,33,775.75,no,Germany
+76,Liam,Mertens,liam.mertens76@example.com,2023-03-18,2024-03-04 13:16:00,34,812.00,1,Germany
+77,Olivia,Willems,olivia.willems77@example.com,2023-03-19,2024-03-04 14:17:00,35,"€12,50",0,Germany
+78,Noah,Claes,noah.claes78@example.com,2023-03-20,,36,886.50,TRUE,Germany
+79,Ava,Goossens,ava.goossens79@example.com,2023-03-21,2024-03-04 16:19:00,37,923.75,f,germany
+80,Lucas,Wouters,not-an-email,22/03/2023,2024-03-04 17:20:00,n/a,960.00,true,France
+81,Mia,De Smet,mia.desmet81@example.com,2023-03-23,,39,997.25,false,France
+82,Louis,Dubois,louis.dubois82@example.com,2023-03-24,2024-03-04 19:22:00,40,34.50,yes,France
+83,Lena,Lambert,lena.lambert83@example.com,2023-03-25,2024-03-04 20:23:00,41,71.75,no,France
+84,Arthur,Peeters,arthur.peeters84@example.com,2023-03-26,,42,108.00,1,France
+85,Julie,Janssens,julie.janssens85@example.com,2023-03-27,2024-03-04 22:25:00,43,145.25,0,France
+86,Victor,Maes,victor.maes86@example.com,2023-03-28,2024-03-04 23:26:00,44,182.50,TRUE,
+87,Sara,Jacobs,sara.jacobs87@example.com,2023-03-29,,45,219.75,f,Belgium
+88,Jules,Mertens,jules.mertens88@example.com,2023-03-30,2024-03-05 01:28:00,46,256.00,true,Belgium
+89,Nora,Willems,nora.willems89@example.com,2023-03-31,2024-03-05 02:29:00,47,293.25,false,Belgium
+90,Emma,Claes,emma.claes90@example.com,01/04/2023,,,330.50,yes,Belgium
+91,Liam,Goossens,liam.goossens91@example.com,2023-04-02,2024-03-05 04:31:00,49,367.75,no,belgium
+92,Olivia,Wouters,olivia.wouters92@example.com,2023-04-03,2024-03-05 05:32:00,50,404.00,1,belgium
+93,Noah,De Smet,noah.desmet93@example.com,2023-04-04,,51,441.25,0, Belgium 
+94,Ava,Dubois,ava.dubois94@example.com,2023-04-05,2024-03-05 07:34:00,52,478.50,TRUE,België
+95,Lucas,Lambert,lucas.lambert95@example.com,2023-04-06,2024-03-05 08:35:00,53,515.75,f,BE
+96,Mia,Peeters,mia.peeters96@example.com,2023-04-07,,54,552.00,true,Netherlands
+97,Louis,Janssens,louis.janssens97@example.com,2023-04-08,2024-03-05 10:37:00,55,589.25,false,Netherlands
+98,Lena,Maes,lena.maes98@example.com,2023-04-09,2024-03-05 11:38:00,56,626.50,yes,Netherlands
+99,Arthur,Jacobs,,2023-04-10,,57,663.75,no,Netherlands
+100,,Mertens,x.mertens100@example.com,,2024-03-05 13:40:00,n/a,700.00,unknown,netherland
+101,Victor,Willems,victor.willems101@example.com,2023-04-12,2024-03-05 14:41:00,59,737.25,0,Germany
+102,Sara,Claes,sara.claes102@example.com,2023-04-13,,60,774.50,TRUE,Germany
+103,Jules,Goossens,jules.goossens103@example.com,2023-04-14,2024-03-05 16:43:00,61,811.75,f,Germany
+104,Nora,Wouters,nora.wouters104@example.com,2023-04-15,2024-03-05 17:44:00,62,848.00,true,Germany
+105,Emma,De Smet,emma.desmet105@example.com,2023-04-16,,63,885.25,false,Germany
+106,Liam,Dubois,liam.dubois106@example.com,2023-04-17,2024-03-05 19:46:00,64,922.50,yes,Germany
+107,Olivia,Lambert,olivia.lambert107@example.com,2023-04-18,2024-03-05 20:47:00,65,959.75,no,germany
+108,Noah,Peeters,noah.peeters108@example.com,2023-04-19,,66,996.00,1,germany
+109,Ava,Janssens,ava.janssens109@example.com,2023-04-20,2024-03-05 22:49:00,67,33.25,0,France
+110,Lucas,Maes,lucas.maes110@example.com,21/04/2023,2024-03-05 23:50:00,68,70.50,TRUE,France
+111,Mia,Jacobs,mia.jacobs111@example.com,2023-04-22,,69,107.75,f,France
+112,Louis,Mertens,louis.mertens112@example.com,2023-04-23,2024-03-06 01:52:00,70,144.00,true,France
+113,Lena,Willems,lena.willems113@example.com,2023-04-24,2024-03-06 02:53:00,71,181.25,false,France
+114,Arthur,Claes,arthur.claes114@example.com,2023-04-25,,72,218.50,yes,
+115,Julie,Goossens,julie.goossens115@example.com,2023-04-26,2024-03-06 04:55:00,73,255.75,no,  
+116,Victor,Wouters,victor.wouters116@example.com,2023-04-27,2024-03-06 05:56:00,74,292.00,1,Belgium
+117,Sara,De Smet,sara.desmet117@example.com,2023-04-28,,75,329.25,0,Belgium
+118,Jules,Dubois,jules.dubois118@example.com,2023-04-29,2024-03-06 07:58:00,76,366.50,TRUE,Belgium
+119,Nora,Lambert,nora.lambert119@example.com,2023-04-30,2024-03-06 08:59:00,77,403.75,f,Belgium
+120,Emma,Peeters,not-an-email,01/05/2023,,n/a,440.00,true,belgium
+121,Liam,Janssens,liam.janssens121@example.com,2023-05-02,2024-03-06 11:01:00,19,477.25,false, Belgium 
+122,Olivia,Maes,olivia.maes122@example.com,2023-05-03,2024-03-06 12:02:00,20,514.50,yes,Belgie
+123,Noah,Jacobs,noah.jacobs123@example.com,2023-05-04,,21,551.75,no,België
+124,Ava,Mertens,ava.mertens124@example.com,2023-05-05,2024-03-06 14:04:00,22,588.00,1,Netherlands
+125,Lucas,Willems,lucas.willems125@example.com,,2024-03-06 15:05:00,23,625.25,0,Netherlands
+126,Mia,Claes,mia.claes126@example.com,2023-05-07,,24,662.50,TRUE,Netherlands
+127,Louis,Goossens,louis.goossens127@example.com,2023-05-08,2024-03-06 17:07:00,25,699.75,f,Netherlands
+128,Lena,Wouters,lena.wouters128@example.com,2023-05-09,2024-03-06 18:08:00,26,736.00,true,Netherlands
+129,Arthur,De Smet,arthur.desmet129@example.com,2023-05-10,,27,773.25,false,NL
+130,Julie,Dubois,julie.dubois130@example.com,11/05/2023,2024-03-06 20:10:00,28,810.50,yes,Germany
+131,Victor,Lambert,victor.lambert131@example.com,2023-05-12,2024-03-06 21:11:00,29,847.75,no,Germany
+132,Sara,Peeters,,2023-05-13,,30,884.00,1,Germany
+133,Jules,Janssens,jules.janssens133@example.com,2023-05-14,2024-03-06 23:13:00,31,921.25,0,Germany
+134,Nora,Maes,nora.maes134@example.com,2023-05-15,2024-03-07 00:14:00,32,958.50,TRUE,Germany
+135,Emma,Jacobs,emma.jacobs135@example.com,2023-05-16,,,995.75,f,Germany
+136,Liam,Mertens,liam.mertens136@example.com,2023-05-17,2024-03-07 02:16:00,34,32.00,true,germany
+137,Olivia,Willems,olivia.willems137@example.com,2023-05-18,2024-03-07 03:17:00,35,69.25,false,France
+138,Noah,Claes,noah.claes138@example.com,2023-05-19,,36,106.50,yes,France
+139,Ava,Goossens,ava.goossens139@example.com,2023-05-20,2024-03-07 05:19:00,37,143.75,no,France
+140,Lucas,Wouters,lucas.wouters140@example.com,21/05/2023,2024-03-07 06:20:00,n/a,180.00,1,France
+141,Mia,De Smet,mia.desmet141@example.com,2023-05-22,,39,217.25,0,France
+142,Louis,Dubois,louis.dubois142@example.com,2023-05-23,2024-03-07 08:22:00,40,254.50,TRUE,France
+143,Lena,Lambert,lena.lambert143@example.com,2023-05-24,2024-03-07 09:23:00,41,291.75,f,
+144,Arthur,Peeters,arthur.peeters144@example.com,2023-05-25,,42,328.00,true,Belgium
+145,Julie,Janssens,julie.janssens145@example.com,2023-05-26,2024-03-07 11:25:00,43,365.25,false,Belgium
+146,Victor,Maes,victor.maes146@example.com,2023-05-27,2024-03-07 12:26:00,44,402.50,yes,Belgium
+147,Sara,Jacobs,sara.jacobs147@example.com,2023-05-28,,45,439.75,no,Belgium
+148,Jules,Mertens,jules.mertens148@example.com,2023-05-29,2024-03-07 14:28:00,46,476.00,1,Belgium
+149,Nora,Willems,nora.willems149@example.com,2023-05-30,2024-03-07 15:29:00,47,513.25,0,belgium
+150,,Claes,x.claes150@example.com,,,48,550.50,TRUE, Belgium 
+151,Liam,Goossens,liam.goossens151@example.com,2023-06-01,2024-03-07 17:31:00,49,587.75,f,België
+152,Olivia,Wouters,olivia.wouters152@example.com,2023-06-02,2024-03-07 18:32:00,50,624.00,true,BE
+153,Noah,De Smet,noah.desmet153@example.com,2023-06-03,,51,661.25,false,Netherlands
+154,Ava,Dubois,ava.dubois154@example.com,2023-06-04,2024-03-07 20:34:00,52,"€12,50",yes,Netherlands
+155,Lucas,Lambert,lucas.lambert155@example.com,2023-06-05,2024-03-07 21:35:00,53,735.75,no,Netherlands
+156,Mia,Peeters,mia.peeters156@example.com,2023-06-06,,54,772.00,1,Netherlands
+157,Louis,Janssens,louis.janssens157@example.com,2023-06-07,2024-03-07 23:37:00,55,809.25,0,netherland
+158,Lena,Maes,lena.maes158@example.com,2023-06-08,2024-03-08 00:38:00,56,846.50,TRUE,NL
+159,Arthur,Jacobs,arthur.jacobs159@example.com,2023-06-09,,57,883.75,f,Germany
+160,Julie,Mertens,not-an-email,10/06/2023,2024-03-08 02:40:00,n/a,920.00,true,Germany
+161,Victor,Willems,victor.willems161@example.com,2023-06-11,2024-03-08 03:41:00,59,957.25,false,Germany
+162,Sara,Claes,sara.claes162@example.com,2023-06-12,,60,994.50,yes,Germany
+163,Jules,Goossens,jules.goossens163@example.com,2023-06-13,2024-03-08 05:43:00,61,31.75,no,Germany
+164,Nora,Wouters,nora.wouters164@example.com,2023-06-14,2024-03-08 06:44:00,62,68.00,1,germany
+165,Emma,De Smet,,2023-06-15,,63,105.25,0,germany
+166,Liam,Dubois,liam.dubois166@example.com,2023-06-16,2024-03-08 08:46:00,64,142.50,TRUE,France
+167,Olivia,Lambert,olivia.lambert167@example.com,2023-06-17,2024-03-08 09:47:00,65,179.75,f,France
+168,Noah,Peeters,noah.peeters168@example.com,2023-06-18,,66,216.00,true,France
+169,Ava,Janssens,ava.janssens169@example.com,2023-06-19,2024-03-08 11:49:00,67,253.25,false,France
+170,Lucas,Maes,lucas.maes170@example.com,20/06/2023,2024-03-08 12:50:00,68,290.50,yes,France
+171,Mia,Jacobs,mia.jacobs171@example.com,2023-06-21,,69,327.75,no,
+172,Louis,Mertens,louis.mertens172@example.com,2023-06-22,2024-03-08 14:52:00,70,364.00,1,  
+173,Lena,Willems,lena.willems173@example.com,2023-06-23,2024-03-08 15:53:00,71,401.25,0,Belgium
+174,Arthur,Claes,arthur.claes174@example.com,2023-06-24,,72,438.50,TRUE,Belgium
+175,Julie,Goossens,julie.goossens175@example.com,,2024-03-08 17:55:00,73,475.75,f,Belgium
+176,Victor,Wouters,victor.wouters176@example.com,2023-06-26,2024-03-08 18:56:00,74,512.00,true,Belgium
+177,Sara,De Smet,sara.desmet177@example.com,2023-06-27,,75,549.25,false,belgium
+178,Jules,Dubois,jules.dubois178@example.com,2023-06-28,2024-03-08 20:58:00,76,586.50,yes,belgium
+179,Nora,Lambert,nora.lambert179@example.com,2023-06-29,2024-03-08 21:59:00,77,623.75,no,Belgie
+180,Emma,Peeters,emma.peeters180@example.com,30/06/2023,,,660.00,1,België
+181,Liam,Janssens,liam.janssens181@example.com,2023-07-01,2024-03-09 00:01:00,19,697.25,0,Netherlands
+182,Olivia,Maes,olivia.maes182@example.com,2023-07-02,2024-03-09 01:02:00,20,734.50,TRUE,Netherlands
+183,Noah,Jacobs,noah.jacobs183@example.com,2023-07-03,,21,771.75,f,Netherlands
+184,Ava,Mertens,ava.mertens184@example.com,2023-07-04,2024-03-09 03:04:00,22,808.00,true,Netherlands
+185,Lucas,Willems,lucas.willems185@example.com,2023-07-05,2024-03-09 04:05:00,23,845.25,false,Netherlands
+186,Mia,Claes,mia.claes186@example.com,2023-07-06,,24,882.50,yes,NL
+187,Louis,Goossens,louis.goossens187@example.com,2023-07-07,2024-03-09 06:07:00,25,919.75,no,Germany
+188,Lena,Wouters,lena.wouters188@example.com,2023-07-08,2024-03-09 07:08:00,26,956.00,1,Germany
+189,Arthur,De Smet,arthur.desmet189@example.com,2023-07-09,,27,993.25,0,Germany
+190,Julie,Dubois,julie.dubois190@example.com,10/07/2023,2024-03-09 09:10:00,28,30.50,TRUE,Germany
+191,Victor,Lambert,victor.lambert191@example.com,2023-07-11,2024-03-09 10:11:00,29,67.75,f,Germany
+192,Sara,Peeters,sara.peeters192@example.com,2023-07-12,,30,104.00,true,Germany
+193,Jules,Janssens,jules.janssens193@example.com,2023-07-13,2024-03-09 12:13:00,31,141.25,false,germany
+194,Nora,Maes,nora.maes194@example.com,2023-07-14,2024-03-09 13:14:00,32,178.50,yes,France
+195,Emma,Jacobs,emma.jacobs195@example.com,2023-07-15,,33,215.75,no,France
+196,Liam,Mertens,liam.mertens196@example.com,2023-07-16,2024-03-09 15:16:00,34,252.00,1,France
+197,Olivia,Willems,olivia.willems197@example.com,2023-07-17,2024-03-09 16:17:00,35,289.25,0,France
+198,Noah,Claes,,2023-07-18,,36,326.50,TRUE,France
+199,Ava,Goossens,ava.goossens199@example.com,2023-07-19,2024-03-09 18:19:00,37,"€12,50",f,France
+200,,Wouters,not-an-email,,2024-03-09 19:20:00,n/a,400.00,unknown,
