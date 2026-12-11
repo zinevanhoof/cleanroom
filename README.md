@@ -4,6 +4,9 @@
 > export yet, and its API, database schema and storage format can still change without migrations. See
 > [Not done yet](#not-done-yet).
 
+## Demo
+https://github.com/user-attachments/assets/b07f400a-fdfc-4769-b907-a4b5c786200b
+
 Upload a table, see what is in every column, find the values that are wrong, and fix them one reviewed step at a
 time, with every step kept as a version you can go back to.
 
