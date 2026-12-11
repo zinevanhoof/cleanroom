@@ -1,5 +1,9 @@
 # cleanroom
 
+> **Work in progress.** cleanroom runs locally but is not finished: it finds one kind of problem so far, has no
+> export yet, and its API, database schema and storage format can still change without migrations. See
+> [Not done yet](#not-done-yet).
+
 Upload a table, see what is in every column, find the values that are wrong, and fix them one reviewed step at a
 time, with every step kept as a version you can go back to.
 
@@ -98,6 +102,7 @@ so the LLM only has to judge a short list.
 lower-cased and embedded with a static embedding model. That model is Potion multilingual, further trained with
 Tokenlearn on table values with Qwen3-Embedding-4B as teacher, and trimmed to the nl/fr/de/en vocabulary. Three
 signals are z-scored within the column:
+
 - a logistic-regression classifier on the vector;
 - **isolation**: how far the value sits from its nearest neighbours in the column;
 - the value's frequency.
@@ -180,16 +185,16 @@ docker compose -f infra/compose.yaml up -d                      # without the de
 docker compose -f infra/compose.yaml --profile detector up -d   # with it
 ```
 
-| Service | URL | Notes |
-|---|---|---|
-| Garage S3 | http://localhost:3900 | region `garage`, path-style; buckets `uploads`, `lake`, `exports` |
-| Garage admin | http://localhost:3903 | bearer token `GARAGE_ADMIN_TOKEN` in compose.yaml |
-| Kratos | http://localhost:4433 (public), :4434 (admin) | browsers use it via http://localhost:5173/kratos |
-| Mail UI | http://localhost:4436 | verification and recovery codes |
-| Postgres | localhost:5432 | `mydatabase`, `myuser` / `secret`; Kratos has its own `kratos` database |
-| pgAdmin | http://localhost:5050 | no login; the server is pre-registered, password `secret` |
-| Detector | http://localhost:8095 | `POST /score`; compose profile `detector` |
-| LLM | http://localhost:8090/v1 | not in compose; started by `bootRun` when `infra/llm/llm.env` exists |
+| Service      | URL                                           | Notes                                                                   |
+| ------------ | --------------------------------------------- | ----------------------------------------------------------------------- |
+| Garage S3    | http://localhost:3900                         | region `garage`, path-style; buckets `uploads`, `lake`, `exports`       |
+| Garage admin | http://localhost:3903                         | bearer token `GARAGE_ADMIN_TOKEN` in compose.yaml                       |
+| Kratos       | http://localhost:4433 (public), :4434 (admin) | browsers use it via http://localhost:5173/kratos                        |
+| Mail UI      | http://localhost:4436                         | verification and recovery codes                                         |
+| Postgres     | localhost:5432                                | `mydatabase`, `myuser` / `secret`; Kratos has its own `kratos` database |
+| pgAdmin      | http://localhost:5050                         | no login; the server is pre-registered, password `secret`               |
+| Detector     | http://localhost:8095                         | `POST /score`; compose profile `detector`                               |
+| LLM          | http://localhost:8090/v1                      | not in compose; started by `bootRun` when `infra/llm/llm.env` exists    |
 
 Garage creates its default key and the `uploads` bucket at startup. The `garage-init` service
 ([infra/garage/init.sh](infra/garage/init.sh)) creates `lake` and `exports` and sets CORS on `uploads`, so the
