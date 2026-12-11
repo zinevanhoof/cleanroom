@@ -1,0 +1,8 @@
+
+200 test columns with placeholders, top 30 reranked by the LLM (3.5s per column, 1941 prompt + 12 answer tokens)
+             R@1     R@3     R@5    R@10    R@20      AP
+static     66.0%   92.9%   94.4%   96.4%   97.7%   0.891
+llm        73.3%   95.4%   96.5%   97.1%   97.8%   0.937
+AP difference +0.046 (95% bootstrap +0.025 .. +0.069); better in 23, worse in 2 columns
+LLM list vs labels (top-30 candidates): precision 92.3% (227 of 246 listed), recall 78.8% of the labelled placeholders in the top 30
+written to results/llm-rerank-k30-n200.json

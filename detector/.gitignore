@@ -1,0 +1,7 @@
+# downloaded tables can contain personal data: never commit them
+data/
+downloads/
+models/
+# Rust build output and per-value score files (large)
+rust-detector/target/
+results/scores-*.jsonl

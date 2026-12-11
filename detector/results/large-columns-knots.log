@@ -1,0 +1,43 @@
+12 merged columns; test placeholders: de 765, en 1135, fr 785, nl 706
+
+recall@k of injected test-side placeholders (2,120 placeholders), split detector
+
+single language
+                                 n    R@5   R@20   R@50  R@100  R@200  R@500   R@1%  R@max(50,1%)
+  size 1k                       240  60.0%  87.5%  94.6%  97.9% 100.0% 100.0%  76.7%         94.6%
+  size 3k                       240  69.2%  88.8%  92.9%  95.8%  98.3% 100.0%  90.4%         92.9%
+  size 10k                      240  65.8%  86.2%  89.6%  91.7%  94.6%  97.1%  91.7%         91.7%
+  size 10k-30k                  240  64.6%  82.5%  89.2%  90.8%  92.5%  94.2%  91.7%         91.7%
+  >=10k, rare                   192  19.3%  60.9%  73.4%  78.1%  83.9%  89.1%
+  >=10k, medium                 192  93.8% 100.0% 100.0% 100.0% 100.0% 100.0%
+  >=10k, frequent                96 100.0% 100.0% 100.0% 100.0% 100.0% 100.0%
+
+multilingual
+                                 n    R@5   R@20   R@50  R@100  R@200  R@500   R@1%  R@max(50,1%)
+  size 1k                       240  47.5%  87.5%  94.2%  97.5%  99.2% 100.0%  76.2%         94.2%
+  size 3k                       240  62.5%  84.2%  92.1%  94.6%  97.9%  98.8%  86.7%         92.1%
+  size 10k                      240  65.0%  80.0%  87.9%  91.7%  94.2%  95.8%  91.7%         91.7%
+  size 10k-30k                  240  55.8%  65.8%  74.2%  80.0%  86.2%  92.9%  89.6%         89.6%
+  size 30k+                     200  56.5%  67.0%  72.0%  76.0%  82.5%  90.0%  87.0%         87.0%
+  >=10k, rare                   272   8.1%  29.0%  46.3%  57.7%  69.9%  82.7%
+  >=10k, medium                 272  90.1%  98.9%  99.6%  99.6% 100.0% 100.0%
+  >=10k, frequent               136 100.0% 100.0% 100.0% 100.0% 100.0% 100.0%
+
+worst ranks at >= 10k distinct (rank / column size):
+  21,880 /  35,772 (61.2%)  rare     'foto voltg'                     all/Question/name
+  18,304 /  30,005 (61.0%)  rare     'foto voltg'                     all/Question/name
+  16,100 /  27,204 (59.2%)  rare     '(weg damit)'                    all/Question/text
+   5,914 /  10,005 (59.1%)  rare     '(weg damit)'                    all/Question/text
+   5,836 /  10,005 (58.3%)  rare     'foto voltg'                     all/Question/name
+  18,674 /  35,772 (52.2%)  rare     'spurn'                          all/Question/name
+  15,659 /  30,005 (52.2%)  rare     'spurn'                          all/Question/name
+   4,912 /  10,005 (49.1%)  rare     'spurn'                          all/Question/name
+   3,291 /  11,441 (28.8%)  rare     'r.a.s.'                         fr/Question/text
+   2,786 /  10,005 (27.8%)  rare     'r.a.s.'                         fr/Question/text
+   6,162 /  30,005 (20.5%)  rare     'unkategorisiert'                all/Book/name
+   6,835 /  33,359 (20.5%)  rare     'unkategorisiert'                all/Book/name
+   5,895 /  30,005 (19.6%)  rare     'to be announced'                all/Book/name
+   6,548 /  33,359 (19.6%)  rare     'to be announced'                all/Book/name
+   3,402 /  17,582 (19.3%)  rare     'panne capteur'                  fr/Product/name
+
+written to results/large-columns-knots.json (19s)

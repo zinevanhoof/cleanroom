@@ -3,6 +3,8 @@
 // Security's CSRF protection expects the XSRF-TOKEN cookie echoed back as X-XSRF-TOKEN on
 // state-changing requests.
 
+import type { ErrorResponse } from "@/api/error"
+
 export class ApiError extends Error {
   readonly status: number
   readonly code: string | undefined
@@ -46,7 +48,7 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   })
 
   if (!response.ok) {
-    const body: { error?: string, message?: string } = await response.json().catch(() => ({}))
+    const body: Partial<ErrorResponse> = await response.json().catch(() => ({}))
     throw new ApiError(response.status, body.error, body.message ?? `Request failed (${response.status})`)
   }
   if (response.status === 204)

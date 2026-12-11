@@ -1,0 +1,4442 @@
+#berekenen!
+#bezug!
+#calc!
+#calcul!
+#field!
+#getal!
+#getting_data
+#kalk!
+#naam?
+#name?
+#nom?
+#nombre!
+#num!
+#propagation!
+#ref!
+#spill!
+#uberlauf!
+#ueberlauf!
+#valeur!
+#value!
+#verw!
+#waarde!
+#wert!
+#zahl!
+$price
+%titel%
+%title%
+%titre%
+&amp
+(geen onderwerp)
+(kein betreff)
+-- bite wählen --
+-- choisiir --
+-- seelect --
+< detectiegrens
+< dtectiegrens
+<div></div>
+<image>
+<lod
+<loq
+<object>
+<p>&nbsp
+<product>
+<span></span>
+>uloq
+[afbeelding]
+[array]
+[bild]
+[binaer]
+[binair]
+[binaire]
+[binar]
+[binary]
+[bytes]
+[date]
+[datum]
+[image binaire]
+[objekt]
+[objet]
+a completer
+a venir prochainement
+a@a.com
+aan te werven
+aan te wervrn
+aanlysis not performed
+aanvullen
+aanvulllen
+abandon
+abandoned suvrey
+abandonedsurvey
+abanon
+abc@abc.com
+abgebrochen
+abgebrohen
+abhandengekommen
+abhandngekommen
+above range
+above rsnge
+above upper limit
+above upper limmit
+absent lors du passsage
+absentlorsdupassage
+abstract not available
+abstractmissing
+access dneied
+accessdenied
+accountnotprovided
+accèsrefusé
+accèsrestreint
+add later
+add layer
+addres onbekend
+address unnkown
+addressee unkown
+addresseeunknown
+addressunknown
+adresonbekend
+adresseinconnue
+adresseunbekannt
+adressse unbekannt
+aendern
+afbeelding voglt
+afbeelding volgt
+afgebbroken
+afgebroken
+afgerod nul
+afgerond nul
+afgeschermd
+afggeschermd
+ailelurs
+ailleurs
+akkuleer
+alltéré
+alsboven
+alt text mising
+alt-tekst ontberekt
+alt-tekst ontbreekt
+alt-text fehlt
+alt-text feht
+altere
+alttextmissing
+ambiguousanswer
+ambiuous answer
+analyse nicht durchgeeführt
+analyse nicht durchgefuehrt
+analyse nicht durchgefuhrt
+analyse niet uitgevoeerd
+analysenietuitgevoerd
+analysenonréalisée
+analysis not performed
+andern
+andersswo
+anderswo
+angabefehlt
+angane fehlt
+anhang fehlt
+anhnag fehlt
+annonym
+annonymised
+annuké par le laboratoire
+annule par le labo
+annuléparlelaboratoire
+anon
+anoniem
+anonumisiert
+anonym
+anonyme
+anonymise
+anonymised
+anonymisee
+anonymisiert
+anonymissé
+anonymized
+anonymiée
+anonymous
+anoynme
+anpnymized
+antwortverweigert
+anulé par le labo
+anybody
+anyboy
+anytown
+anytwn
+anywhere
+aonniem
+aonymous
+apparaat defect
+appareilenpanne
+apparraat defect
+arrondiàzéro
+art unbedtimmt
+artikelnummer feehlt
+artikelnummer fehlt
+artunbestimmt
+as soon as possible
+asabove
+asap
+asbtract not available
+asdf@asdf.com
+askforprice
+attachmentmissing
+attahment missing
+attrappe
+attrapppe
+au plus tot
+au-dessus de la limite
+au-dessus de la limtie
+aucin
+aucin avis
+aucne
+aucun
+aucun autre prenom
+aucun autre prénpm
+aucun cmpte bancaire
+aucun site
+aucun@aucun.fr
+aucunavis
+aucuncomptebancaire
+aucundossier
+aucune
+aucune image
+aucune rearque
+aucunedescription
+aucunedonnée
+aucuneidée
+aucunepersonne
+aucuneremarque
+aucunesélection
+aucunnuméro
+aucunnuméroderue
+aucunrésultat
+auf nachfrage
+auf unbstimmte zeit
+aufanfrage
+aufenthalt unbekannt
+auftrag storniert
+auftrag storniret
+aufunbestimmtezeit
+auplusvite
+ausfall
+ausflal
+ausfuellen
+ausfullen
+ausgesccreent
+ausgescreent
+ausgestiegen
+ausgstiegen
+ausgüllen
+aussagewert eingeschraenkt
+aussagewert einheschränkt
+aussagewerteingeschränkt
+ausser betrieb
+ausserhalb des bereichs
+ausstehend
+austehend
+auswaehlen
+auswahlen
+auswähen
+auun numéro de rue
+auune idée
+auune personne
+außerbetrieb
+außerhalb des beteichs
+außerhalbdesbereichs
+availablesoon
+avalable soon
+awaiting info
+awaitingcoding
+awaitingdata
+awaitingresult
+awating data
+aynwhere
+baby
+baby boy
+baby maedchen
+baby misje
+babygirl
+babyjongen
+babyjunge
+babymeisje
+babymädchen
+bad value
+bad vlue
+bald verfuegbar
+baldmoeglichst
+baldmoglichst
+baldmöglihcst
+baldverfügbar
+bar
+barcode missing
+barcodefehlt
+barcodeontbreekt
+barcofe fehlt
+barveerkauf
+barverkauf
+batteriefaible
+batterieleer
+batterieàplat
+batteriie leer
+batteriijstoring
+batterijop
+batterijstoring
+batterj op
+battery dead
+batteryfailure
+baustelle
+baustellle
+baz
+bdl
+bdon
+bdule
+be the first to review
+be the frist to review
+bebe
+bebe garcon
+beffund folgt
+befund folgt
+begreepdevraagniet
+begteep de vraag niet
+beingupdated
+beispiel
+beispielwert
+beispielwrt
+beisppiel
+below detectoin
+below detecyion limit
+below lod
+belowdetection
+belowdetectionlimit
+belowloq
+belvoorprijs
+benutzerfehlend
+benutzergehlend
+bereichsuberschreitung
+bereichsueberschreitung
+bereichsüberschreitunng
+beschadigd
+beschadigdegegevens
+beschadigt
+beschadihd
+beschaedigt
+beschaedigte daten
+beschreibung fehlt
+beschreibungfolgt
+beschrijving volgt
+beschrijvnig volgt
+beschädige daten
+beschädigtedaten
+bestand niet gevonden
+bestand ontbreekt
+bestsnd ontbreekt
+betreff fehlt
+bgous
+bidon
+bidule
+bientot
+bientôtdisponible
+bientôôt disponible
+bijlage ontbrrekt
+bijlageontbreekt
+bijvoorbeeld
+bild foglt
+bild folgt
+binaerdaten
+binairegegevens
+binardaten
+binarry data
+binarydata
+binnenkort
+binnenkort beschikbaar
+binnenkort beshcikbaar
+binnnekort
+binädraten
+birntôt
+bis auf widderruf
+bis auf widerruf
+bisaufweiteres
+bite ausfüllen
+bitte ausfuellen
+bitte loeschen
+bitte waehlen
+bitte wahlen
+bitte wäjlen
+bitteausfüllen
+bittelöschen
+bjivoorbeeld
+bla
+blabla
+blackedout
+blacn
+blah
+blah blah
+blala
+blanc
+blancco
+blanco
+blancogelaten
+blanekd
+blank
+blank etry
+blank vaalue
+blanked
+blankentry
+blanko
+blankvalue
+blannk
+bllanco gelaten
+bllanko
+blob
+bogus
+bouchetrou
+bovenmeetbereik
+breakoff
+breakooff
+brlow lod
+brschreibung fehlt
+brschädigt
+buiteen bereik
+buiten bereik
+buiten dienst
+buiten meetbereik
+by defaut
+bydefault
+byte[]
+bébé filel
+bébéfille
+cache
+cacéh
+calcerror
+calibrating
+calibration
+calibrting
+caliibration
+call for pricce
+call for price
+callfordetails
+calssified
+camnot say
+can't reclal
+can't remembre
+canceled by lab
+cancelled, no result
+cancelled, no rseult
+cancelledbylab
+cancelrd by lab
+cange me
+cannotread
+cannotremember
+cannotsay
+cant read
+cant recall
+cant remember
+cant say
+capteur hors linge
+capteur hors service
+capteurhorsligne
+caption missinng
+captionmissing
+case vide
+cash customre
+cashcustomer
+cashsale
+caviarde
+censored
+censorred
+champ vide
+changeme
+changrme
+chiffre
+chiffre non tranmsis
+chiffre non transmis
+chiffriert
+chiffriett
+chiiffré
+choisir
+chooseone
+chose one
+cijfernietgeleverd
+cipherteext
+ciphertext
+cityhere
+cjifer niet geleverd
+classified
+client occasionnel
+clientcomptoir
+clientdepassage
+clietn comptoir
+clipped
+cllient occasionnel
+clootted
+clopped
+clotted
+cnoversiefout
+coaagulé
+coagule
+code manqaunt
+code manquant
+code misisng
+code missing
+code ontnreekt
+code-barres manquant
+code-barres manuqant
+codefehlt
+codeontbreekt
+codepostalmanquant
+cognitively unabel
+cognitively unable
+cohisir
+comem ci-dessus
+comingsoon
+comme ci-dessus
+comms failre
+comms failure
+communicatiefout
+communicationlost
+communiicatiefout
+comunication lost
+conesnt withdrawn
+confidential
+confidentialitéstatistique
+confidentiel
+confidentila
+confidentoalité statistique
+confidnetiel
+conncetion lost
+connectionlost
+connexion predue
+connexionperdue
+consecteturadipiscing
+consectetuur adipiscing
+consent not giveen
+consent not given
+consent withdrawn
+consentemeent retiré
+consentement non dpnné
+consentement retire
+consentementnondonné
+contact us for prce
+contactusforprice
+contane verkoop
+contante verkoop
+conversiefout
+conversion error
+conversion errpr
+copei
+copie
+copiede
+copiedecopie
+copy
+copyof
+copyofcopy
+corrompu
+corrpmpu
+corrupt
+corruptdata
+corrupted
+could not contact
+counetr sale
+countersale
+coupuredecourant
+cpdkunde
+cprrupted
+crorupt data
+crrupt
+crypte
+cryypté
+curently unavailable
+currently unknown
+currentlyunavailable
+curretly unknown
+cvaiardé
+daakloos
+dagnose zurückgestellt
+dagnostic non posé
+dakloos
+dans l'incapacité de répndre
+dans lincapacité de répondre
+data coorrupted
+data missing
+data not availanle
+data not delivered
+data not drlivered
+data suppressd
+data suppressed
+datacorrupted
+dataentryerror
+datalost
+datanotavailable
+datanotreceived
+date inconnue
+date inconune
+date mising
+date not given
+date not goven
+date unknpwn
+datei nicht gefunden
+dateifehlt
+datemissing
+daten beschadigt
+daten beschaedigt
+daten fehken
+daten nicht geliefert
+daten verloren
+daten verlorne
+datenfehlen
+dateunknown
+dayen beschädigt
+dbnlul
+dbnull
+decliend to answer
+declined
+declined to answer
+deeclined
+deelete this
+deelte
+deescription à venir
+defaault value
+default
+defaultvalue
+defaut
+deferreddiagnosis
+deffaultvalue
+defsult
+deidentified
+deletd
+delete
+deleted
+deleteme
+deletethis
+delte me
+demande annulee
+demenage
+demnachst
+demnachst verfugbar
+demnaechst
+demnaechst verfuegbar
+demnächst verfügar
+demo
+demo data
+demsnde annulée
+deodentified
+depassement
+descriptioncomingsoon
+descriptionmissing
+descriptiontofollow
+descriptionàvenir
+details to follow
+detto
+device offline
+dfaut
+diagnoosis not made
+diagnose nicht gestellt
+diagnose niet gesteld
+diagnose uitgesteld
+diagnose zurueckgestellt
+diagnosezurückgestellt
+diagnosis deefrred
+diagnosisdeferred
+diagnosisnotmade
+diagnostic differe
+diagnosticnonposé
+didnotunderstand
+dignes
+dignose nicht gestellt
+digs
+diitto
+dinges
+dings
+discomtinued series
+discontinued series
+disregad
+disregard
+dito
+ditto
+do not contatc
+do not prrocess
+doagnose niet gesteld
+docuemnt missing
+document mannquant
+document manquant
+document missing
+documentontbreekt
+does not applly
+does not apply
+does not expire
+does not expore
+does not have email
+doesn't use emaiil
+doesnotunderstand
+doesnt use email
+dokumemt fehlt
+dokumentfehlt
+dolorsitamet
+domicile inconnu
+domnées absentes
+don't recakl
+don't rememebr
+donicile inconnu
+donnee non livree
+donnees binaires
+donnees corrompues
+donnees de test
+donnees insuffisantes
+donnéees binaires
+donnéees de test
+donnéemanquante
+données insuffisanttes
+donnéesabsentes
+donnéesfictives
+donnéesperdues
+donnéée non livrée
+donotcontact
+donoterply
+donotknow
+donotprocess
+donotreply
+donotreply@domain.com
+donotuse
+dont recall
+dont remember
+dontknow
+dontuse
+donénes corrompues
+doolor sit amet
+door laboratorium geannuleerd
+door laboratroium geannuleerd
+doppellter eintrag
+doppelt
+doppelt angekreuzt
+doppeltereintrag
+double entyr
+doubleentry
+doubleréponse
+doublon
+douublon
+dplicate copy
+dppelt
+dringend
+drmnächst
+droitsinsuffisants
+drongend
+droppedout
+drropped out
+dubbee registratie
+dubbeel
+dubbel
+dubbel record
+dubbelaangekruist
+dubbele invoer
+dubbele invor
+dubbele registratie
+dublette
+dulette
+dummy
+dummy valuue
+dummydata
+dummyrecord
+dummyvalue
+dumy
+dumy data
+dunno
+dup
+dupe
+duplicaat
+duplicata
+duplicate
+duplicate entry
+duplicate enty
+duplicatecopy
+duplicaterecord
+duplicte
+dupliikat
+duplikat
+duplivaat
+duréeindéterminée
+duuplicata
+dèsquepossible
+délaidépassé
+dépassemet
+déénagé
+e-mail nicht angegeben
+e-mail niet opgegeven
+e-mail niet opgegevn
+e-mail nihct angegeben
+eail not provided
+ean feehlt
+ean fehlt
+earsed
+echantillon detruit
+echantillon non recu
+echec du chargement
+eders
+eenmaligeklant
+eenmalihe klant
+efface
+effavé
+effectif insuffisamt
+effectifinsuffisant
+egare
+eingabefehler
+eingbefehler
+einmalkunde
+einwilligung nicjt erteilt
+einwilligungnichterteilt
+einwilligungwiderrufen
+elders
+elsewhee
+elsewhere
+email@example.com
+emailnotprovided
+embago
+embargo
+embargode
+embargoed
+empfaenger unbekannt
+empfängerunbekannt
+emppty
+emptvalue
+empty
+emptyfield
+emptyvalue
+en cours de construction
+en cours de mise a jour
+en couts de construction
+en cpurs de mise à jour
+en entreien
+en entretien
+en étalonage
+enattente
+enattentedecodage
+enblanc
+enconstruction
+encoursdetraitement
+encrypted
+encryptedvalue
+encyrpted
+endommage
+endouble
+enfommagé
+enmaintenance
+enmalkunde
+ensuspens
+entered in error
+enterhere
+entervalue
+entfaellt
+entfallt
+entfernen
+entfernn
+entfernt
+entgernt
+entgällt
+entretien incpmplet
+entretien intterrompu
+entretienincomplet
+entretieninterrompu
+entry error
+entyr error
+enzoovort
+enzovoort
+enétalonnage
+epace réservé
+equipment failire
+equipment failure
+erased
+erasedundergdpr
+eraseed under gdpr
+erens
+ergebnis ausstehend
+ergebnis aussyehend
+ergens
+erikamustermann
+erinneremichnicht
+erka mustermann
+erorr
+err
+erreir de lecture
+erreur
+erreur de lecture
+erreur de mesure
+erreur de saisie
+erreur sydtème
+erreur systeme
+erreurdeconversion
+errné
+errone
+erroneosu
+erroneous
+error
+error reading value
+error reading vslue
+erteur de mesure
+espaceréservé
+espèce indéterminéée
+espèceindéterminée
+essai
+essi
+estimate unreliable
+estimatenotavailable
+estimation non fianle
+estimationnondisponible
+estimationnonfiable
+estinate not available
+etalonnage
+etc
+etreur
+etsimate unreliable
+exampel
+example
+examplevalue
+exdirectory
+exemple
+exmeple
+fabrieksinstelling
+fabrrieksinstelling
+factice
+factiice
+factorydefault
+failedtoload
+faileed to load
+faites un chhoix
+faites un choix
+fake
+fake data
+fake vaalue
+fake value
+fake@fake.com
+fake@fake.de
+faksch
+fallzahlzugering
+falsch
+falsch efrasst
+falsch erfasst
+fautedefrappe
+faux@faux.fr
+fehkeingabe
+fehlanzeige
+fehlazneige
+fehleingabe
+fehlend
+fehlend (system)
+fehlenderwert
+fehlennd (system)
+fehler
+fehlerhafft
+fehlerhaft
+fehlrnd
+fehlt
+feild empty
+fejlt
+feldleer
+feler
+fiabilitéinsuffisante
+fiche en doublle
+ficheendouble
+ficheobsolète
+fichierintrouvable
+fichiermanquant
+ficier introuvable
+fictief
+fictif
+fictiief
+ficttif
+field empty
+figure not transmitted
+figure not transmtted
+fiiche obsolète
+fiktiv
+file missing
+file mssing
+filenotfound
+fill in
+filleer
+filler
+fillinlater
+filteredout
+filterfuehrung
+filterfuhrung
+filterführunng
+filtervraag
+filtre
+first name unknoown
+first name unknown
+firstlast
+firstname lastmame
+firstname lastname
+fisrt last
+fitervraag
+fitkiv
+fixme
+fllzahl zu gering
+fltré
+fnu
+fokgt
+folgt
+folgt in kuerze
+folgt in kurze
+foo
+foobar
+for examlpe
+for example
+forgotteen
+forgotten
+foto foltg
+foto voltg
+fotofolgt
+fotovolgt
+fout
+foutief
+foutief ingevoerd
+foutif
+foutmelding
+foutoef ingevoerd
+fouttmelding
+foxme
+fpobar
+fragenichtgestellt
+fragenichtverstanden
+frahe nicht verstanden
+fucntion
+fuellwert
+fullwert
+function
+fülleert
+gar krine
+garbked
+garbled
+garkeine
+garnichts
+geanmuleerd door lab
+geannuleerd door lab
+geanonimideerd
+geanonimiseerd
+gebruiker ontbrekend
+gebruuiker ontbrekend
+gecodeerd
+gecodeetd
+geehasht
+geen
+geen aanlevering
+geen artiklenummer
+geen betelnummer
+geen bijschrift
+geen bijschroft
+geen btw-nummer
+geen conyact
+geen cooerdinaten
+geen coördiaten
+geen datum
+geen daum
+geen diagnose
+geen dosssier
+geen e-mail
+geen emailadres
+geen emaladres
+geen gegevens
+geen getal
+geen gps-fix
+geen idee
+geen inforatie
+geen matvh
+geen menign
+geen metinng
+geen monster
+geen monstr
+geen nummeer
+geen nummer
+geen opmerkingen
+geen ordernuummer
+geen person
+geen persoon
+geen platje
+geen postcode
+geen ppstcode
+geen reden opgegeven
+geen referentie
+geen referntie
+geen rekeningnummer
+geen resultaat
+geen rijksregiternummer
+geen rrden opgegeven
+geen samenvating
+geen schatting
+geen schayting
+geen selectoe
+geen signaal
+geen signasl
+geen telefono
+geen telefoon
+geen telefoonnummer
+geen teleofonnummer
+geen toeagng
+geen toestemming
+geen toestemming gegeven
+geen toestemming geheven
+geen toestemmming
+geen track & traace
+geen track & trace
+geen tweede vootnaam
+geen verbinding
+geen vertalng
+geen vervaldatum
+geen vervaldtaum
+geen vetbinding
+geen@geen.nl
+geen_waarde
+geenafbeelding
+geenantwoord
+geenartikelnummer
+geenbeschrijving
+geenbestelnummer
+geenbijlage
+geenbsn
+geencategorie
+geencommentaar
+geencontact
+geencoördinaten
+geendata
+geendossier
+geeneinddatum
+geenenkele
+geenfoto
+geengsm
+geenhuisnummer
+geeniban
+geeninformatie
+geenkenteken
+geenmail
+geenmatch
+geenmening
+geenmeting
+geennaam
+geennummerplaat
+geenopmerking
+geenordernummer
+geenovereenkomst
+geenplaatje
+geenpositie
+geenrekening
+geenrijksregisternummer
+geensamenvatting
+geenselectie
+geensite
+geenstroom
+geentoegang
+geentussenvoegsel
+geentweedevoornaam
+geenvastadres
+geenvertaling
+geenvolgnummer
+geenwebadres
+geenwebsite
+gegeveens verloren
+gegevenns ontbreken
+gegevens ontbreken
+gegevensverloren
+gehasht
+geheim
+geheimgehalten
+geheimgehaltrn
+geheimnummer
+gehemolyseerd
+gehrim
+geloescht
+geloescht (dsgvo)
+geloscht
+geloscht (dsgvo)
+gelsöcht
+gelsöcht (dsgvo)
+gemaseerd
+gemaskeerd
+genis sp.
+genus sp.
+geocodefailed
+gepseudoniimiseerd
+gepseudonimiseerd
+geraetestoerung
+geratestorung
+geringfgüig
+geringfuegig
+geringfugig
+geronnen
+gerundetnull
+gesaettigt
+gesattigt
+geschhwärzt
+geschwaerzt
+geschwarzt
+gesold
+gesperrtbis
+gespertr bis
+gestold
+gesttigt
+geweigerd
+geweigerrd
+gewiist
+gewist
+goneaway
+gps peerdu
+gps verloren
+gps vrrloren
+gpslost
+gpsperdu
+greonnen
+greätestörung
+grnud nicht angegeben
+grund nicht angegeben
+grundet null
+guest checkout
+hache
+hachhé
+haemokysed
+haemolysed
+haemolytisch
+hamolytisch
+handschriftonleesbaar
+handschriftunleserlich
+handwriiting unclear
+handwriting unclear
+hanndschrift unleserlich
+hans musetrmann
+hansmustermann
+hashed
+hdiden
+heemaal geen
+helemaal geen
+helemaal niets
+helemaal nirts
+hemolyse
+hemolyzed
+hemolzed
+herinnermeniet
+herrx
+hidden
+hier eingbeen
+hier invullen
+hiereingeben
+hmeless
+homeless
+hors bornes
+hors borns
+hors cibe
+hors cible
+hors echelle
+hors limtes
+hors plage de mesure
+hors échrlle
+horsligne
+horslimites
+horsplage
+horsservice
+hreinner me niet
+hsahed
+hämolutisch
+hémolsé
+icorrect
+icteerisch
+icteric
+icterique
+icterisch
+icteroc
+icttérique
+idem
+idk
+iemaand
+iemand
+iets
+igendwo
+igmore
+igmored
+ignnorer
+ignore
+ignore this
+ignored
+ignorer
+ignorieren
+ignoriert
+ignorireen
+igoré
+ihnoriert
+ihrestadt
+ihrname
+ikterisch
+ililsible
+illegible
+illisible
+illlegible
+im afbau
+image cming soon
+image description missing
+image non dipsonible
+image not avaliable
+imagecomingsoon
+imagenondisponible
+imagenotavailable
+imaufbau
+imfant boy
+immediately
+immediatement
+immeiately
+immédiatemetn
+in abeit
+in affwachting
+in afwachting
+in arbeit
+in kalbratie
+in kalibriering
+in kalibrierung
+in kuerze
+in küürze
+in maintenane
+in obouw
+in onderhpud
+in opbouw
+in te vullen
+in te vuullen
+in watung
+inaanbouw
+inactive record
+inactive revord
+inalide
+inapplcable
+inapplicable
+incapablederépondre
+incapableofresponding
+incapale of responding
+incomparable
+incompleteinterview
+incompris
+incompros
+inconnu
+inconnue
+inconnuue
+incoparable
+incorrect
+indechiffrable
+indecipherable
+indefinite
+indenombrable
+indet.
+indetermine
+indfinite
+indisponible
+indisponilbe
+indéciffrable
+indénombrabe
+indétemriné
+ineligiblerespondent
+inf
+infant
+infant boy
+infant girl
+infecipherable
+inferieur a la limite de detection
+infiin
+infiinty
+infini
+infinity
+info pending
+info pneding
+infocomingsoon
+infsnt girl
+inférieur à la limite de déetction
+inférieur à la moitié de lunité
+inférieur à la moittié de l'unité
+inidentifaible
+inidentifiable
+injoignable
+injoignablle
+inkalibratie
+inkürze
+inligible respondent
+inmaintenance
+innfant
+innterrompu
+innvalid
+inonderhoud
+input errpr
+inputerror
+inserrt city
+insert value
+insert valuue
+insertcity
+insertname
+insett name
+insignificant ampunt
+insignificantamount
+instrumentfailure
+insuffficient data
+insufficient saample
+insufficient sample size
+insufficientdata
+insufficientpermissions
+insufficientsample
+inteplannen
+interim vallue
+interim value
+interrompu
+interview abgebrochen
+interview afebroken
+interview agbebrochen
+interview not completed
+interview teminated
+interviewafgebroken
+interviewterminated
+introouvable
+introuvable
+intsrument failure
+intterview not completed
+invakid entry
+invalid
+invalid entry
+invalid value
+invalide
+invlaid value
+invoerfout
+invoerout
+invuleln
+invullen
+inwartung
+ipsumlorem
+irgendas
+irgendwas
+irgendwer
+irgendwo
+irgendwwer
+irrelevant
+irrleevant
+is onbekemd
+is onbekend
+isempty
+ismissing
+isnufficient permissions
+isnull
+item
+item not administered
+itkerisch
+jamaisreçu
+jan jaansen
+jan jansen
+janedoe
+janmodaal
+je ne me souuviens pas
+je ne me souviens pas
+jean dpuont
+jean dupont
+jemand
+jenesaispas
+jmand
+joe blogggs
+joe publiic
+joebloggs
+joepublic
+john smoth
+johndoe
+johnsmith
+jouwnaam
+jsp
+jusqu'à noubel avis
+jusqu'à nouvel orfre
+jusquà nouvel avis
+jusquà nouvel ordre
+justtesting
+kalibrate
+kalibratie
+kalibrierung
+kalibrieung
+kan het me niet herinneren
+kan het me niet hetinneren
+kan ik niet zeggen
+kan ik niet zegggen
+kan niet lezen
+kan niet lezn
+kann ich niht sagen
+kann mich nicht erimnern
+kannichnichtsagen
+kannietantwoorden
+kannmichnichterinnern
+kannnichtantworten
+kassakklant
+kassaklant
+keeine steuer-id
+keien ahnung
+keime diagnose
+keime plz
+keime zahl
+kein
+kein ablaufdayum
+kein anhaang
+kein anhang
+kein bild verfuegbar
+kein datum
+kein dtum
+kein enddatum
+kein enddatuum
+kein ergebmis
+kein ergebnis
+kein gps-fix
+kein hnady
+kein komentar
+kein kommentar
+kein koonto
+kein meesswert
+kein obekt
+kein objekt
+kein signal
+kein telefon
+kein telefpn
+kein treffeer
+kein treffer
+kein zuggriff
+kein_wert
+keinablaufdatum
+keinbild
+keinbildverfügbar
+keine
+keine angabeen
+keine anmerkugen
+keine anmerkungen
+keine ausahl
+keine auswahl
+keine bemerkung
+keine beschreibung
+keine bescreibung
+keine bestellnummer
+keine bildunerschrift
+keine dsten
+keine e-mail
+keine information
+keine liefeung
+keine mailadresse
+keine nummer
+keine plz
+keine position
+keine postleiztahl
+keine probe
+keine proobe
+keine referenz
+keine schaetzung
+keine schatzung
+keine sedungsnummer
+keine sendungsnummer
+keine steuer-id
+keine telefonnummer
+keine ubereinstimmung
+keine ubersetzung
+keine uebereinstimmung
+keine uebersetzung
+keine ust-id
+keine website
+keine zahl
+keine übersetung
+keine@keine.de
+keineahnung
+keineangabe
+keineangaben
+keineantwort
+keineberechtigung
+keinebildunterschrift
+keinedaten
+keinediagnose
+keineeinwilligung
+keinehausnummer
+keineiban
+keineintrag
+keinekontonummer
+keinekoordinaten
+keinelieferung
+keinemeinung
+keinepostleitzahl
+keiner
+keinerezensionen
+keinesteuernummer
+keineurl
+keinewebseite
+keinezusammenfassung
+keinfoto
+keinhandy
+keinkontakt
+keinkonto
+keinmesswert
+keinmittelname
+keinne
+keinnummernschild
+keinstrom
+keinzugriff
+keinzweitervorname
+kemteken ontbreekt
+kene e-mail
+kene ust-id
+kennzeichen fehlt
+kenteken ontbreekt
+keoner
+keying error
+keyng error
+kiene mailadresse
+kiene nummer
+kiene position
+kies
+kies een optiie
+kieseenoptie
+kommunikationsausfall
+kommunikstionsausfall
+komt eraan
+kontakkt fehlgeschlagen
+kontaktfehlgeschlagen
+konvertierungsehler
+konvertierungsfehler
+kope von kopie
+kopie
+kopievan
+kopievankopie
+kopievon
+kopievonkopie
+kopoe
+korrupt
+korrutp
+krine bestellnummer
+krine übereinstimmung
+kwijt
+kwit
+laaissé en blanc
+lab caancelled
+labcancelled
+ladefehler
+ladefelher
+ladenmislukt
+laeuft nicht ab
+laifkundschaft
+laisse vide
+laisséenblanc
+languaage problem
+language problem
+laterinvullen
+laufkunde
+laufkundschaft
+lauft nicht ab
+laugkunde
+launchimg soon
+launching soon
+leaed in transit
+leaked in transit
+leeerwert
+leeg
+leeg veld
+leeggekaten
+leeggelaten
+leer
+leer gelsasen
+leeres feld
+leerfeld
+leerfrld
+leergelassen
+leerwert
+left blank
+leftempty
+legitimaate skip
+legitimate skip
+lesefehler
+lesefrhler
+less than half the unit
+lipaemic
+lipaemisch
+lipaemoc
+lipamisch
+lipemic
+lipemidch
+lipemique
+lipemisch
+liprmic
+lipämosch
+lipémiwue
+listerouge
+lnu
+loeschen
+logcal skip
+logicalskip
+lookup error
+lookupfailed
+lorem ipsum
+loremipsumdolor
+loschen
+losseklant
+lost
+lost in migration
+lost in migrtion
+lostdata
+low couunt
+lowbattery
+lowcount
+lowreliability
+lsissé vide
+luckenfuller
+lueckenfueller
+läuft nciht ab
+löscjen
+lücknefüller
+maakeenkeuze
+machin
+machine error
+machine errro
+madked
+magweg
+maintenance
+maintennace
+malsaisi
+manqant
+manquant
+manquant sysyème
+manquante
+manquantsystème
+manquantutilisateur
+manquate
+manque
+maqnue
+marie dupont
+markedfordeletion
+masked
+maskeirt
+maskiert
+masque
+maswué
+material nicht asreichend
+materialnichtausreichend
+maxmustermann
+mcahin
+meaningless
+medsfehler
+meeetfout
+meer dan een antwoord
+meer dan één antwwoord
+meerdereaangekruist
+meerdereantwoorden
+meerinfovolgt
+meetfout
+mehrere antworten
+mehrfach angekreuzt
+mehrfachnennung
+mehrfschnennung
+mehrre antworten
+meldung fejlt
+meldungfehlt
+meme que ci-dessus
+menaingless
+messbereich ueberschritten
+messbereichsuberlauf
+messbereichsueberlauf
+messbereichüberschritten
+messereichsüberlauf
+messfehler
+meteeen
+meteen
+mhrfach angekreuzt
+miissing (system)
+minder dan de helft van de eenheid
+minder dan de helft van de eenheod
+mised in count
+missed in count
+missiing file
+missimg entry
+missing
+missing (system)
+missing by design
+missing entry
+missing file
+missing image
+missing translation
+missing_code
+missingfromlist
+missinginfo
+missingvalue
+missong
+misssing by design
+mist
+misunderstood qiestion
+misunderstood question
+moechte ich nicht sagen
+monser zoek
+monsieur x
+monster niet ontvangen
+monster vernietihd
+monstergestold
+monstervernietigd
+monsterzoek
+more than one answeer
+more than one answer
+motf non précisé
+motif non precise
+moved
+moved away
+moved no forwarding address
+movrd
+movved no forwarding address
+msising image
+multiple answers
+multiple repsonses
+multiple responses
+multiplemarked
+musetr
+muster
+mustersatdt
+musterstadt
+mutliple answers
+my option is not listed
+my optoon is not listed
+möchteichnichtsagen
+möchye ich nicht sagen
+n'a pas comoris
+n'est plus colecté
+n'habite pas à l'adresse inddiquée
+n.mean.
+n/av
+na
+na pas compris
+na@na.com
+na_character_
+na_code
+na_real_
+na_value
+naam afgeschrrmd
+naam onbekend
+naamafgeschermd
+naamlooos
+naamloos
+nader te bepalen
+nader te bpealen
+name geschwaerzt
+name gesschwärzt
+name here
+name not given
+name not givrn
+name withhedl
+namegeschwärzt
+nameless
+namenlos
+namewithheld
+nammenlos
+nan
+naneless
+napp
+nat
+nb
+nbsp
+ncht benutzen
+ncht eingestuft
+ncht getestet
+ncht im bestand
+nchts
+nciht in der lage zu antworten
+nciht zielgruppe
+nd
+ne figure pas dans la lise
+ne figure pas dans la liste
+ne pas contacter
+ne pas contater
+ne pas utiiliser
+ne pas utiliser
+ne s'en souuvient plus
+ne sait pas
+ne sapplique pas
+ne se sovuient pas
+ne sen souvient plus
+ne sohuaite pas répondre
+neant
+negeren
+negligeable
+negligibble
+negligible
+negueborenes
+neimand
+neiuw item
+neogegevens
+nep
+nep@nep.nl
+nepasepondre
+nepasrepondre
+nepastraiter
+nepgegevens
+neppe waarrde
+neppewaarde
+nergens
+nerges
+nesesouvientpas
+nesouhaitepasrépondre
+nest plus collecté
+netxausfall
+netzausfall
+neuees element
+neueinstellung
+neueistellung
+neuer eintrag
+neuer knde
+neuer kontskt
+neuer kunde
+neuerdatensatz
+neuerkontakt
+neueselement
+neugeborenes
+neuwe medewerker
+never received
+neverexpires
+new conyact
+new customer
+new custtomer
+new product
+new prooduct
+new recrd
+newborn
+newborrn
+newcontact
+newentry
+newhire
+newitem
+newrecord
+newrow
+nexpire pas
+nfa
+nfa/homeless
+nfs
+nhabite pas à ladresse indiquée
+nhiil
+nicchts hinzuzufügen
+nichht eingereicht
+nichht gesetzt
+nichht spezifiziert
+nicht angetroffen
+nicht angetrooffen
+nicht aufgefuehrt
+nicht aussagekraeftig
+nicht beamtwortet
+nicht bekanmt
+nicht benotet
+nicht beurteilt
+nicht codierbar
+nicht cpdierbar
+nicht determoniert
+nicht dokumentiert
+nicht durchgefuehrt
+nicht durchgefuhrt
+nicht eingereicht
+nicht eingestuft
+nicht eingetraen
+nicht erfasst
+nicht erhaeltlich
+nicht erhaltlich
+nicht erhoben
+nicht ermittelbar
+nicht ermittelt
+nicht ermitttelbar
+nicht ermmittelt
+nicht erreichbar
+nicht etkannt
+nicht gefragt
+nicht gelistet
+nicht gelistte
+nicht gemacht
+nicht gemeldet
+nicht gemmessen
+nicht geokodiert
+nicht geokodiret
+nicht geschaetzt
+nicht gezaehlt
+nicht gezahlt
+nicht gezähkt
+nicht gueltig
+nicht gultig
+nicht gütig
+nicht identifiziert
+nicht in der lage zu antworten
+nicht in liste
+nicht in lisye
+nicht kontaktieren
+nicht lesbar
+nicht mitgeteilt
+nicht mitgezaehlt
+nicht naeher bezeichnet
+nicht näher bezeichnte
+nicht oeffentlich
+nicht offentlich
+nicht sinnvoll
+nicht ubersetzt
+nicht uebermittelt
+nicht uebersetzt
+nicht verfuegbar
+nicht vergleihcbar
+nicht verlaesslich
+nicht verlasslich
+nicht verlässlicch
+nicht veroeffentlicht
+nicht verwendeen
+nicht vorgelegt
+nicht zaehlbar
+nicht zahlbar
+nicht zugewiesen
+nicht zurueckgesandt
+nicht zurückgesadt
+nicht zutrefefnd
+nicht zutreffend
+nicht öfffentlich
+nichtangegeben
+nichtangezeigt
+nichtantworten
+nichtanwendbar
+nichtaufgeführt
+nichtaufgezeichnet
+nichtaussagekräftig
+nichtautorisiert
+nichtbeantwortet
+nichtbekannt
+nichtbenutzen
+nichtberechenbar
+nichtbestimmt
+nichtbewertet
+nichtcodiert
+nichtdefiniert
+nichtdeterminiert
+nichteingegangen
+nichteingetragen
+nichterforderlich
+nichterhalten
+nichterkannt
+nichterreicht
+nichtgefunden
+nichtgeliefert
+nichtgemessen
+nichtgeschätzt
+nichtgesendet
+nichtgesetzt
+nichtgetestet
+nichthinterlegt
+nichtidentifizierbar
+nichtimbestand
+nichtinderakte
+nichtkategorisiert
+nichtmehrverwenden
+nichtmitgezählt
+nichtnachweisbar
+nichtnotiert
+nichtnäherbezeichnet
+nichtrelevant
+nichts
+nichts hinzuzufuegen
+nichtshinzuzufügen
+nichtspezifiziert
+nichtszumelden
+nichtteilnahmeberechtigt
+nichtumsatzsteuerpflichtig
+nichtuntersucht
+nichtverarbeiten
+nichtverfügbar
+nichtvergleichbar
+nichtverstanden
+nichtverwenden
+nichtveröffentlicht
+nichtvorhanden
+nichtzielgruppe
+nichtzugelassen
+nichtzugeordnet
+nichtzurückgesandt
+nichtübermittelt
+nichys zu melden
+nicjt kategorisiert
+nicjt verstanden
+nict gefunden
+nict identifiziert
+nicth gemeldet
+nicth lesbar
+nicth mehr verwenden
+nicth übermittelt
+niemand
+niet aaneleverd
+niet aangeleverd
+niet afgenommen
+niet baentwoord
+niet becijferd
+niet becjferd
+niet begrepen
+niet bekeend
+niet bekend
+niet bekend in systeeem
+niet bekend in systeem
+niet benaderen
+niet benaderren
+niet beoordeeld
+niet beordeeld
+niet bepald
+niet bereikbaaar
+niet bereikbaar
+niet berkeenbaar
+niet beschokbaar
+niet beschrevven
+niet btw-plichtig
+niet doorgegeven
+niet doorgeggeven
+niet doorgestuurd
+niet doorgestuutd
+niet geautoriseerd
+niet gebruiken
+niet gebruoken
+niet gedaaan
+niet gedaan
+niet gedetemineerd
+niet gedlig
+niet gedocumeneterd
+niet gedocumenteerd
+niet geemeld
+niet geescoord
+niet geespecificeerd
+niet geidentificeerd
+niet gekopped
+niet gekoppeld
+niet gelassificeerd
+niet geoubliceerd
+niet geschikt voor enuête
+niet gescoord
+niet getest
+niet getet
+niet getoond
+niet gettoond
+niet gevraagd
+niet gevragd
+niet geïdentificeeerd
+niet grautoriseerd
+niet grmeten
+niet gteld
+niet gveonden
+niet imgevuld
+niet in beestand
+niet in doelgroep
+niet in dosssier
+niet in lijst
+niet in list
+niet in staat te antoorden
+niet in staat te antwoorden
+niet ingdeiend
+niet ingediend
+niet ingesetld
+niet ingesteld
+niet ingevuld
+niet inngedeeld
+niet leedbaar
+niet leesbaar
+niet meer gebruiken
+niet meer geruiken
+niet nader bepaald
+niet nader bepaalld
+niet opgeggeven
+niet relrvant
+niet te ideentificeren
+niet te identificeren
+niet teruggestuurd
+niet thuis
+niet toegestemd
+niet toegewezen
+niet toeggewezen
+niet uitgevoerd
+niet uitgevoerrd
+niet vereisst
+niet vereist
+niet vermeld in liijst
+niet vermeld in lijst
+niet verstreekt
+niet verstrekt
+niet verwwerken
+niet voorggelegd
+niet zinovl
+niet zinvol
+nietafgenomen
+nietbeantwoord
+nietbeantwoorden
+nietbepaald
+nietbereikt
+nietberekenbaar
+nietbeschikbaar
+nietbeschreven
+nietbetrouwbaar
+nietcodeerbaar
+nietgeclassificeerd
+nietgecodeerd
+nietgedefinieerd
+nietgedetermineerd
+nietgegeocodeerd
+nietgeldig
+nietgemeld
+nietgemeten
+nietgenoteerd
+nietgepubliceerd
+nietgeregistreerd
+nietgeschat
+nietgeschiktvoorenquête
+nietgespecificeerd
+nietgeteld
+nietgevonden
+nietgeëvalueerd
+nietherkend
+nietinbestand
+nietindossier
+nietingedeeld
+nietmeegeteld
+nietnaderomschreven
+nietonderzocht
+nietontvangen
+nietopenbaar
+nietopgegeven
+nietopgeteld
+nietrelevant
+niets
+niets toe te voegen
+nietstemelden
+niettoepasselijk
+nietvantoepassing
+nietvastgelegd
+nietvergelijkbaar
+nietverkregen
+nietvermeld
+nietvertaald
+nietverwerken
+nietverzameld
+nietverzonden
+nietvoorgelegd
+nietvrijgegeven
+nieuwcontact
+nieuwe klant
+nieuwe klat
+nieuweinvoer
+nieuwemedewerker
+nieuwitem
+nieuwrecord
+niew record
+nihct aufgeführt
+nihct aussagekräftig
+nihct berechenbar
+nihct erfasst
+nihct mitgeteilt
+nihil
+niht angegeben
+niht benotet
+niht erreichbar
+niks
+nil
+nille part
+nilreturn
+nirgendeo
+nirgendwo
+nites
+nivht dokumentiert
+nivht geliefert
+nivht in der akte
+nivht kontaktieren
+nmi
+nmn
+nn
+no absract
+no abstraact available
+no abstract available
+no acceds
+no access
+no account
+no account numebr
+no acocunt
+no annswer
+no anseer at door
+no answer
+no answer at door
+no article number
+no attachment
+no attacment
+no baarcode
+no category
+no commment
+no commments
+no conatct
+no contact
+no cosent
+no data available
+no data avaliable
+no data received
+no data receivved
+no description
+no descripyion
+no details provided
+no diagnosis
+no diagnosis yet
+no diahnosis
+no documentation
+no drtails provided
+no dteails
+no ecpiry date
+no email address
+no emali
+no end date
+no epxiration
+no estimae
+no estimate
+no expiration
+no expiry date
+no file attached
+no fixed abode
+no fixed adddress
+no homepaeg
+no homepage
+no huose number
+no iage available
+no iban
+no imagge
+no information
+no informatioon
+no known address
+no lnger collected
+no longer collected
+no longer reported
+no longer rpeorted
+no match found
+no mattch found
+no middle
+no mobile
+no moile
+no natioal id
+no national id
+no nmber
+no number
+no opinion
+no opinoin
+no order number
+no orer number
+no pernanent address
+no person
+no phoe
+no phome number
+no phone
+no phone number
+no photo
+no picture
+no pivture
+no plste
+no po number
+no pohto
+no position
+no postcoode
+no psoition
+no pstal code
+no publisher
+no ratings
+no rattings
+no readign
+no reason
+no registrstion
+no resilt
+no respnose from device
+no response
+no result
+no results
+no reviews yet
+no reviwes yet
+no rrsults
+no sekection
+no ssn
+no subbmission
+no subject
+no sujbect line
+no tax id
+no telemtry
+no telephone
+no tellephone
+no tin
+no tracking info
+no tracling info
+no translation
+no trnslation
+no upc
+no vat numbrr
+no wbesite
+no@email.com
+no_val
+no_value_given
+noabstract
+noaccountnumber
+noalt
+noalttext
+nobankaccount
+nobarcode
+nobody
+noboy
+nocaption
+noch ausfuellen
+noch ausfullen
+noch ausüllen
+noch festzulrgen
+noch keine bewertungen
+noch keine bewretungen
+noch keine diagnose
+noch nicht verfuegbar
+noch nicht veroeffentlicht
+noch nicht verröffentlicht
+noch offen
+noch ofgen
+noch zu bestimmen
+nochfestzulegen
+nochnichtbewertet
+nochnichtverfügbar
+nochnichtveröffentlicht
+nocomment
+nocomments
+noconsent
+nocoordinates
+nodata
+nodata_value
+nodate
+nodescriptionavailable
+nodetails
+noean
+noemail
+noemail@noemail.com
+noemil
+noets toe te voegen
+noexpiry
+nof
+nofeedback
+nofile
+nofix
+nofixedaddress
+nog aan te nemne
+nog aanvullen
+nog geen beoordelingn
+nog in te vullen
+nog in te vulllen
+nog niet bechikbaar
+nog niet beoodeeld
+nog niet beschikbaar
+nog niet gepubliceerd
+nog niet grpubliceerd
+nog niet vrijgegeevn
+nog niet vrijgegeven
+nog te bepaleen
+nog te bepalen
+nog te bevestigen
+nogaantenemen
+noggeenbeoordelingen
+noggeendiagnose
+noggeenreviews
+nognietbeoordeeld
+nogps
+nogpsfix
+nogtebeslissen
+nogtin
+nohit
+nohousenumber
+noidea
+noimage
+noimageavailable
+noinfo
+nom invonnu
+nom madqué
+nom masque
+nomatch
+nomiage
+nomiddleinitial
+nomiddlename
+nominconnu
+nomprénom
+non adminiistré
+non administre
+non affihé
+non appaarié
+non apprecie
+non aprécié
+non assuetti à la tva
+non assujetti a la tva
+non attriubé
+non calculabe
+non claassé
+non classe
+non codabel
+non collecte
+non communique
+non compaable
+non concerne
+non concerrné
+non conigné
+non consigne
+non coompté
+non ctaégorisé
+non dclaré
+non denombre
+non didponible
+non diffuse
+non diffussé
+non divulgue
+non détermminé
+non effectié
+non effectue
+non encore diffuse
+non encore diffuusé
+non envoye
+non envyoé
+non esimé
+non evalue
+non founri
+non identfiable
+non identifiable
+non idniqué
+non lisibke
+non lisible
+non prrécisé
+non recense
+non reconnnu
+non reconnu
+non reevé
+non releve
+non reseigné
+non rrtourné
+non réalsé
+non répertoriié
+non répodu
+non saisi
+non sasi
+non significatif
+non specifie
+non spéicfié
+non tarduit
+non teste
+non traduit
+non transmis
+non trouve
+non trovué
+non tseté
+non valide
+non éligible à lenquête
+non éligoble à l'enquête
+nonaffiché
+noname
+nonapparié
+nonapplicable
+nonattribué
+nonautorisé
+noncalculable
+noncatégorisé
+noncodable
+noncodé
+noncomparable
+noncompté
+noncomtact
+nonconnu
+noncontact
+noncontacté
+noncoté
+nondaté
+nondemandé
+nondisponible
+nondocumenté
+nondéclaré
+nondéfini
+nondéterminé
+none
+none at all
+none goven
+none recodred
+none recorded
+none@example.com
+none@none.com
+nonegiven
+nonenregistré
+noneselected
+nonestimé
+nonetype
+nonexaminé
+nonexpiring
+noneyype
+nonfait
+nonfiable
+nonfourni
+nongéocodé
+nonidentifié
+nonindiqué
+nonjoint
+nonlisté
+nonmesuré
+nonname
+nonnommé
+nonnoté
+nonobtenu
+nonotes
+nonpertinent
+nonposée
+nonprécisé
+nonpublic
+nonpublié
+nonremis
+nonrenseigné
+nonrequis
+nonretourné
+nonreçu
+nonréalisé
+nonrépertorié
+nonrépondu
+nontrié
+nonumberplate
+nooit ontvangen
+nooit ontvangn
+noone
+noought
+nopermanentaddress
+nopermissiontoshare
+noplate
+nopo
+nopostalcode
+nopostcode
+nopower
+noreading
+noreasongiven
+norecord
+norecordonfile
+noref
+noreference
+noreg
+noregistration
+noremarks
+noreply
+noreply@beispiel.de
+noreply@company.com
+noreply@exemple.fr
+noreply@mail.com
+noreply@voorbeeld.nl
+noresponsefromdevice
+noreviews
+nos
+noselection
+nosignal
+nosite
+nosku
+nospecimen
+nostreetnumber
+nosubjectline
+nosubmission
+not a nuumber
+not administered
+not adminstered
+not applicsble
+not asdessed
+not asked
+not askked
+not assessed
+not assined
+not at this adrdess
+not auhtorized
+not authorized
+not avail.
+not calcluable
+not calculable
+not categorizd
+not categorized
+not codable
+not codablle
+not collected
+not compitable
+not computable
+not contactabble
+not cpded
+not defnied
+not determned
+not disclosed by sourcce
+not disclosed by source
+not documented
+not eligible for survey
+not enoigh data
+not enough data
+not entereed
+not enumerated
+not etsimated
+not examied
+not filld in
+not found
+not fuond
+not gathered
+not gathrred
+not geocodde
+not geocoded
+not giveen
+not given
+not identfied
+not identified
+not in serice
+not in service
+not leegible
+not modeelled
+not modelled
+not notde
+not otbained
+not pbulished
+not performed
+not perfprmed
+not poosed
+not posed
+not proided
+not provided
+not recorrded
+not reeceived
+not reequired
+not relebant
+not relevant
+not reliable
+not relible
+not required
+not retrned
+not reviewed
+not revviewed
+not run
+not shonw
+not shown
+not socred
+not speicfied
+not submitted
+not submotted
+not supplied
+not suppllied
+not sure
+not talied
+not tallied
+not testde
+not tested
+not to be used
+not trandlated
+not tranmsitted
+not translated
+not valiid
+not yet avaailable
+not yet raed
+not yet released
+notanswered
+notanumber
+notapplicable
+notassigned
+notatthisaddress
+notauthorised
+notavailable
+notcaptured
+notcarriedout
+notcharted
+notcoded
+notcomparable
+notcomparablewithprevious
+notconsented
+notcontactable
+notcounted
+notdefined
+notdetermined
+notdisclosed
+notdone
+notel
+notelemetry
+notentered
+noteply
+notestimated
+notevaluated
+notexamined
+notfilledin
+notforpublication
+notfurtherspecified
+notgraded
+nothing
+nothingatall
+nothingtoadd
+nothingtoreport
+nothnig
+notinlist
+notinrecords
+notitle
+notknown
+notlegible
+notlisted
+notmatched
+notmeaningful
+notmeasured
+notnoted
+notobtained
+notonfile
+notonlist
+notpublished
+notracking
+notrackingnumber
+notratedbyassessor
+notreached
+notreceived
+notrecorded
+notreported
+notreturned
+notscored
+notsent
+notset
+notspecified
+notstated
+nottransmitted
+notvalid
+notvatregistered
+notyetavailable
+notyetrated
+nouel élément
+nought
+nourl
+nourrisson
+nous consilter
+nous consulter
+nouveau client
+nouveau cllient
+nouveau contact
+nouveauné
+nouvel element
+nouvel energistrement
+nouvel enregistrement
+nouvele entrée
+nouvelle entree
+nouvellerecrue
+novatnumber
+nowebsite
+nowhere
+nozip
+nozipcode
+npai
+npdate
+npwhere
+nrgeren
+nsp
+ntb
+nukle
+null
+null valeu
+nullbalue
+nulle
+nulle part
+nullvalue
+nullwert
+nullwwert
+nulwaarde
+numérodesuiviindisponible
+nurrisson
+nuwlaarde
+nv
+nvt
+néat
+négligeaable
+obdachlos
+obejct object
+oberhalbdesmessbereichs
+obet inconnu
+obet manquant
+obfachlos
+object object
+objet inconnu
+objet manquant
+obrrhalb des messbereichs
+obsolete reecord
+obsoleterecord
+occasionalcustomer
+of no fixed abode
+of no fixed aode
+off sccale
+offene stlle
+offenestelle
+offlien
+offline
+offscale
+ofw
+ogecategoriseerd
+ohne abbstract
+ohne abstract
+ohne agabe von gründen
+ohne angabe von gruenden
+ohne begruendung
+ohne begrundung
+ohne bestellnummer
+ohne bestlelnummer
+ohne betref
+ohne bldunterschrift
+ohne daten
+ohne daum
+ohne e-mail
+ohne haisnummer
+ohne hausnummer
+ohne homepage
+ohne homepagge
+ohne kaetgorie
+ohne konto
+ohne kpnto
+ohne nummeer
+ohne referenz
+ohne sedungsverfolgung
+ohne telefon
+ohne telfon
+ohne tietl
+ohne ust-idnr
+ohne verfallsdatuum
+ohne verlag
+ohne vrrlag
+ohne zweitnamen
+ohneangabevongründen
+ohneartikelnummer
+ohnebeschreibung
+ohnebetreff
+ohnebildunterschrift
+ohnedatum
+ohneeinwilligung
+ohnefestenwohnsitz
+ohnejahr
+ohnekategorie
+ohnekennzeichen
+ohnenamen
+ohnenummer
+ohneplz
+ohnesendungsverfolgung
+ohnetitel
+ohneverfallsdatum
+ohnewohnsitz
+ommschrijving ontbreekt
+omschrijvingontbreekt
+ona
+onbeapalde tijd
+onbeend
+onbekend
+onbekend adres
+onbekend op dit aders
+onbekend op dit adres
+onbekendewaarde
+onbepaad
+onbepaald
+onbepaaldetijd
+onbeperkt gledig
+onbeperktgeldig
+onbereiikbaar
+onbereikbaar
+onbeschikbaar
+onbescjikbaar
+onbetrouwbaaar
+onbetrouwbaar
+onbetrouwbareschatting
+onbezet
+onbezt
+onbkend adres
+onder de detectielimiet
+onder detectiegrens
+onder detetiegrens
+onder emargo
+onder embargo
+onder rapportagegrens
+onderdrukt
+onderdurkt
+onderhoud
+onderlloop
+onderloop
+onderwerpontbreekt
+ondrhoud
+onduidelijk
+one-time customer
+one-time custommer
+oneindgi
+oneindig
+onfer de detectielimiet
+ongecategoriseerd
+ongecodeed
+ongecodeerd
+ongedateedr
+ongedateerd
+ongedetermineerd
+ongedetermineetd
+ongeeschikt monster
+ongeldig
+ongeldige warde
+ongeldigewaarde
+ongeldigobject
+ongelfig
+ongeschikt monster
+ongesecificeerd
+ongesorteerd
+ongesortered
+ongespecificeerd
+ongetiteld
+ongetitld
+onidentificeerbaar
+onidentiifceerbaar
+onjist
+onjuist
+onleesbaar
+onleesbaregegevens
+onlesebaar
+onr
+ontbreekt
+ontbreelt
+ontbrekend
+ontbrekend (systeem)
+ontbrekendewaarde
+ontbrkeend (systeem)
+onuidelijk
+onveratald
+onvergelijkbaar
+onvertaald
+onvoldoende gegvens
+onvoldoende rechten
+onvoldoendegegevens
+onvoldoendemateriaal
+onvolledig intervew
+onvolledig interview
+onvvergelijkbaar
+onybrekend
+oovulling
+op aanvraag
+op aanvrasg
+openended
+openposition
+openreq
+openstaande vacature
+optie ontbreekt
+option fehlt
+option felht
+option not listed
+optionabsente
+optoon absente
+opvulling
+order cancelld by laboratory
+order cancelled by laboratory
+oublie
+oublé
+out of range
+out of rannge
+out of service
+out of serviec
+outoftarget
+overange
+overflow
+overfolw
+overgesalgen
+overgeslagen
+overgeslagen door rouitng
+overgeslagendoorrouting
+overloop
+overrange
+overslaan
+ovetloop
+paanne de courant
+page under cnstruction
+page under construction
+panne de courant
+pannecapteur
+pardéfaut
+pare error
+pareil
+pareli
+parexemple
+parse error
+parseerfout
+parti sans laisser dadresse
+partial interview
+partial interviwe
+pas au dosser
+pas au dossier
+pas daccès
+pas dadresse mail
+pas dalimentation
+pas dans la litse
+pas dans le fichier
+pas de commentaire
+pas de commmentaire
+pas de consentemennt
+pas de consentement
+pas de coordonnees
+pas de correpondance
+pas de courriel
+pas de couurriel
+pas de diagnostic
+pas de diiagnostic
+pas de donnees
+pas de donnnées
+pas de fix gps
+pas de legende
+pas de léende
+pas de mesure
+pas de msure
+pas de nmuéro
+pas de numero de commande
+pas de numero de tva
+pas de numéro de comande
+pas de numéto de tva
+pas de piece jointe
+pas de pièce joimte
+pas de plaqeu
+pas de plaque
+pas de position
+pas de positioon
+pas de reference article
+pas de référence artivle
+pas de référrence
+pas de second prenom
+pas de second prénpm
+pas de signal
+pas de signl
+pas de sivi
+pas de suivi
+pas de transmission
+pas de trsnsmission
+pas de valeur
+pas de-mail
+pas destimation
+pas diban
+pas dimage
+pas dinformation
+pas dobjet
+pas déchantillon
+pas enccore noté
+pas encoer d'avis
+pas encore davis
+pas encore publie
+pas un nomnre
+pascomparable
+pasconnu
+pasdanslaliste
+pasdecodepostal
+pasdecompte
+pasdecontact
+pasdecorrespondance
+pasdedescription
+pasdenif
+pasdenuméro
+pasdephoto
+pasdeportable
+pasderéférence
+pasderéponse
+pasderésumé
+pasdesite
+pasdesiteweb
+pasdetraduction
+pasdetéléphone
+pasdisponible
+pasencorenoté
+pasgeborene
+passant
+passnat
+pasunnombre
+patient refsed
+patientdeclined
+patientrefused
+patoent declined
+patri sans laisser d'adresse
+pdnat
+peending
+peersonne
+pending
+per direct
+per driect
+perdu
+perfer not to say
+permission denied
+personne
+pertedecommunication
+petdu
+peu claiir
+peu fible
+peuclair
+peufiable
+pex
+phone not provoded
+phonenotprovided
+photo a venir
+pick one
+piet pietersen
+pirvat
+piècejointemanquante
+plaathsouder
+plaatshouder
+plaatsnaam
+plaatsnasm
+plaatsvervagner
+plaatsvervanger
+placeeholder
+placeholder
+placeholder text
+placeholder valie
+placeholder value
+plaquemanquante
+plate missig
+plate missing
+platzahltertext
+platzhaalter
+platzhalter
+platzhaltertext
+pleaseselect
+plsce holder
+plus d'une réonse
+plus dune réponse
+plusieursréponses
+plz frhlt
+plzfehlt
+poa
+pobe ungeeignet
+position open
+position unavailable
+postcode ontbreekt
+postcode ontbreetk
+postcodemissing
+poste a pourvoir
+postevacant
+pourtest
+poweer failure
+power outage
+powerfailure
+powerloss
+powrr outage
+prbe
+prce on request
+prefer not to say
+preis auf anfragge
+preis nach vereibnarung
+preisaufanfrage
+preiserfragen
+preisnachvereinbarung
+prenom nom
+preof
+pribate
+price on request
+price upon request
+prie upon request
+prijs n.o.t.k.
+prijs op aanvraaag
+prijsopaanvraag
+prijsopvragen
+prisj n.o.t.k.
+privacy suuppressed
+privacysuppressed
+privat
+private
+prive
+prix sur demande
+prix sur demmande
+prixàdemander
+probe
+probe niicht erhalten
+probe verloren
+probe zerstoert
+probe zerstort
+probegeronnen
+probenichterhalten
+probeungeeignet
+problèmedelangue
+prochainememt
+prochainement
+proef
+provisoire
+provisoore
+prpbe zerstört
+prvié
+prélèvementcoagulé
+prélèvementperdu
+prélèvemment coagulé
+psageborene
+pseuddonymisé
+pseudomymisiert
+pseudonymise
+pseudonymised
+pseudonymisiert
+pseudonymized
+pseudonymsied
+pseudonymzied
+psoition unavailable
+publisher not identified
+publisher not idntified
+publisher unideentified
+publisher unidentified
+pélèvement perdu
+qiestion not understood
+quantite insuffisante
+quantitynotsufficient
+quantiténégligeable
+quantiyt not sufficient
+quelquepart
+quelquun
+question filtée
+question non comprrise
+question not assked
+question not shown
+question not sjown
+questionfiltrée
+questionnaireabandonné
+questionnoncomprise
+questionnonposée
+questionnotasked
+questionnotunderstood
+quota atteint
+quota atyeint
+quotafull
+quoteonrequest
+quotevoll
+quotum vol
+qutum vol
+raison non indiquee
+range error
+rannge error
+ras
+rathernotsay
+readingoutofbounds
+reaon not given
+reason not stayed
+reasonnotgiven
+reasonnotstated
+recordlost
+recrutement en cours
+recrutemnet en cours
+redacted
+reden niet opgegeven
+reden niet ophegeven
+reefus
+reeihe beendet
+reeks beëiindigd
+reeks stopgezet
+reeksbeëindigd
+reesk stopgezet
+refacted
+refer to notes
+reference missing
+reference mssing
+referentie ontbreekt
+referenzfehlt
+refetenz fehlt
+reffer to notes
+refrrentie ontbreekt
+refus
+refusal
+refuse
+refused
+refussé
+reieh eingestellt
+reihe beendet
+reihe eingestellt
+remoed
+removed
+removed per gdpr
+removeme
+reponses multiples
+request a quoe
+requestaquote
+restricted
+restrictedaccess
+restrictted
+resultaatvolgt
+resultspending
+resulttofollow
+resume non disponible
+retire
+retiér
+retour afzender
+retour à lexpéditeur
+returntosender
+reufsal
+revord lost
+reyour à l'expéditeur
+rfeused
+rien
+rien a signaler
+rien à signalre
+riendutout
+rienàajouter
+rison non indiquée
+rotued out
+roundstozero
+rounfs to zero
+routedout
+rrmoved per gdpr
+rts
+référence manqunate
+référencemanquante
+réglagepardéfaut
+résultatàsuivre
+saeugling
+saiisir ici
+saisieerronée
+saisirici
+saisoe erronée
+same
+same as anove
+same as previous
+same as previus
+sameasabove
+sameasbefore
+samenvatting ontbreekt
+samenvatting ontbrreekt
+sample
+sample destroyed
+samplelost
+samplenotreceived
+samplevalue
+sans adreses
+sans adresse conne
+sans adresse connue
+sans bon de commande
+sans bon de commnade
+sans categorie
+sans catégotie
+sans code postal
+sans code postsl
+sans code-barres
+sans compet
+sans consenteent
+sans date de fin
+sans date dexpiration
+sans decription
+sans description
+sans diaggnostic
+sans diagnostic
+sans dmoicile
+sans doomicile fixe
+sans e-mail
+sans ean
+sans editeur
+sans legende
+sans léhende
+sans motif
+sans nméro de tva
+sans nom déditeur
+sans numero fiscal
+sans numéro fiscaal
+sans oinion
+sans plaue
+sans prévision
+sans reference
+sans reponse
+sans resume
+sans rison
+sans répnse
+sans résummé
+sans réérence
+sans siivi
+sans site internet
+sans site intetnet
+sans téléphne
+sans éditteur
+sans_valeur
+sansadresse
+sansannée
+sanscommentaire
+sanscompte
+sansconsentement
+sansdate
+sansdeuxièmeprénom
+sansdomicile
+sansdomicilefixe
+sansdonnées
+sansexpiration
+sansimmatriculation
+sansnom
+sansnuméro
+sansnumérodetva
+sansobjet
+sansopinion
+sansplaque
+sansprécision
+sansraison
+sanssuivi
+sanstitre
+sanstéléphone
+sapmle destroyed
+saturated
+sature
+satutated
+saugling
+saut logique
+saut logiquue
+sautré
+sceinwert
+schaetzung nicht verfuegbar
+schatting niet beschikbaar
+schattong niet beschikbaar
+schatzung nicht verfugbar
+scheinwert
+schätzng nicht verfügbar
+screeend out
+screenedout
+screenout
+sdf
+secret
+secretstatistique
+see above
+see attschment
+see commenys
+see dedcription
+see duplicate
+see dupplicate
+see file
+see footnoet
+see lab report
+see lab repotr
+see previous
+see previuos
+see remarks
+see report
+see rmearks
+see website
+see websitte
+seeattachment
+seecomments
+seedescription
+seeemail
+seefootnote
+seelcteer
+seenotes
+seensor off
+seihe e-mail
+select
+select an option
+select an otion
+selecteer
+selectionner
+selectone
+selevt
+sendungsverfolgung nicht verfuegbar
+sendungsverfolgung nicht verfugbar
+sendungsverfolgung nocht verfügbar
+sensor failue
+sensor failure
+sensor off
+sensoraus
+sensorausfall
+sensorausfsll
+sensorfault
+sensoroffline
+sensorstorig
+sensorstoring
+sensoruit
+seret statistique
+seriesdiscontinued
+seriesended
+seriies discontinued
+servicing
+several annswers
+severalanswers
+sevicing
+sevret
+siehe anlage
+siehe beemrkung
+siehe e-mail
+siehe fussnote
+siehe notizen
+siehe vorherige
+siehe webseeite
+siehe webseite
+sieheakte
+siehebefund
+siehebemerkung
+siehefußnote
+sieheoben
+siganl saturated
+signalsaturated
+sihee fußnote
+sihee vorherige
+siiehe befund
+sinenomine
+skip
+skip pattern
+skip pattrrn
+skippde
+skipped
+skipped by routing
+skpiped by routing
+small cout suppressed
+small saple
+smallcountsuppressed
+smallsample
+smple
+so bald wie moeglich
+so bald wie moglich
+so bald wie mögglich
+soewhere
+sofort
+some place
+some pllace
+somebody
+someody
+someone
+something
+sometthing
+somewhere
+soofort
+soomeone
+sooneest
+soonest
+sooren
+soortonbepaald
+sort onbepaald
+sous embargo
+sous le seuil de detection
+sous le seuil de détectino
+sowieso
+sowiso
+soyez le premier a donner votre avis
+soyez le premier à dnner votre avis
+spaeter ausfuellen
+span cjeck
+spancheck
+spater ausfullen
+spcies indet.
+species indet.
+specimen clotted
+specimen clottrd
+specimen hemolyzed
+specimen not recceived
+specimen unsuitable
+specimenlost
+specimennotreceived
+specmen lost
+sperrfrist
+spetrfrist
+sporen
+spp.
+sprachproblem
+sprachproblm
+spuren
+spurn
+srtoomstoring
+staaternietbij
+stamdaardwaarde
+stand-in valeu
+stand-in value
+standaard ingesteld
+standaardinstelling
+standaardwaarde
+standard ingesteld
+standardeinstellung
+standardwert
+standardwet
+stationdown
+statistially unreliable
+statisticallyunreliable
+statistische geheinhaltung
+statistischegeheimhaltung
+statistischunsicher
+stay tunde
+staytuned
+stelleunbesetzt
+stfuf
+storing
+storniert durcch labor
+storniert durch labor
+stornig
+stromaufall
+stromausfall
+stroomstoring
+stroomuitval
+stroomuuitval
+stsndardeinstellung
+stuff
+subject missing
+suppimer
+suppimé (rgpd)
+supppressed
+suppresded for privacy
+suppressed
+suppressed for privacy
+supprime
+supprime (rgpd)
+supprimer
+supptimé
+sur drvis
+surdemande
+surdevis
+sysmis
+systeefout
+systeemfout
+systeemontbrekend
+system defalt
+system.byte[]
+systemdefault
+systemerror
+systemfehlend
+systemfehlennd
+systemfehler
+systemmissing
+systmefehler
+syysmis
+syystem missing
+säuhling
+sériearrêtée
+sérieinterrompue
+taalprobleem
+taalrpobleem
+tabdvised
+tarce
+tba
+tbadvised
+tbc
+tbd
+tbh
+tbs
+te hoog om te meten
+te hoog om te mteen
+te kein om te tonen
+te klein om te tonen
+te kleine steekproef
+te onebtrouwbaar
+te veel om te tellen
+te weinog cases
+te ziek om te antwoorden
+te ziek om te antwooredn
+teemporary
+telefoon niet opggeven
+telefoonnietopgegeven
+temp
+temp value
+tempooraire
+temporaer
+temporaerer wert
+temporaire
+temporar
+temporarer wert
+temporary
+temporaryvalue
+tempoärer wert
+tempprär
+teonbetrouwbaar
+tessting
+tessttest
+test
+test not performed
+test not perormed
+test@test.com
+test@test.de
+test@test.fr
+test@test.nl
+testdata
+testdaten
+testdatn
+testeintrag
+testeintrga
+testentry
+testgegevens
+testggegevens
+testing
+testinvoer
+testivoer
+testrecord
+testtest
+testvalue
+testwaarde
+testwaare
+testwert
+testwetr
+teverwijderen
+teweinigcases
+teweinigwaarnemingen
+texet alternatif manquant
+textealternatifmanquant
+textederemplacement
+thekenverkauf
+thrkenverkauf
+tiimeout
+tijdelijk
+tijdelijkewaarde
+tijelijk
+tikfotu
+tikfout
+timedout
+timeout
+tippfehler
+tippffehler
+tirfft nicht zu
+tmp
+tmp wasrde
+tmpwaarde
+tmpwert
+tntc
+to be announcced
+to be announced
+to be completed
+to be confirmed
+to be confirmmed
+to be deleted
+to be drleted
+to be hiired
+to be recruitde
+to be recruited
+to be relessed
+to be scheudled
+to delete
+to dlete
+to folloow
+to follow
+tobeadvised
+tobedecided
+tobedetermined
+tobefilled
+tobehired
+tobereleased
+tobescheduled
+todo
+toegang gewweigerd
+toeganggeweigerd
+toestemmingingetrokken
+tokenized
+tokneized
+too few caes
+too few cases
+too ill to answer
+too ill to aswer
+too low to meaasure
+too low to measure
+too unreliable
+toofewobservations
+toohightomeasure
+toonbankverkoop
+toonumeroustocount
+toosmalltoshow
+tot nader bericht
+tot nader order
+tot naer bericht
+tot weederopzegging
+totwederopzegging
+trace
+trace amoumt
+traceamount
+traces
+trackingnotavailable
+traduciton manquante
+traduction manquante
+traes
+transation pending
+translationmissing
+translationpending
+travaux en coours
+travaux en cours
+trifft nicht zu
+trop malade pour repondre
+trop malade pour répnodre
+trop nombreux pour etre comptes
+trop peu dobservations
+truc
+typehere
+typo
+uber messbereich
+uberspringen
+ubersprungen
+ubersteuert
+ucnategorized
+ucnlear
+ucodiert
+ucounted
+uder construction
+ueber messbereich
+uebersetzung fehlt
+ueberspringen
+uebersprungen
+uebersteuert
+ugültiger wert
+uitgevallen
+uitgever onbekend
+uitgrvallen
+uitslag volgt
+uitslag voolgt
+ulnesbar
+umcodable
+umdocumented
+umgehend
+umgehnd
+umgezogen
+umgezogn
+umstated
+umsure
+unaailable
+unabble to answer
+unable to answer
+unable to reespond
+unable to respond
+unansewred
+unanswered
+unassessed
+unassesssed
+unassigned
+unassigneed
+unatiert
+unavailable
+unbeaknnt
+unbefrisstet
+unbefristet
+unbegenzt gültig
+unbegrenzt gueltig
+unbegrenztgültig
+unbek.
+unbekannt
+unbekannterwert
+unbekanntverzogen
+unbeksnnt verzogen
+unbenannt
+unbennnt
+unbeseetzt
+unbesetzt
+unbestimmt
+unbestimt
+unbetitelt
+unbetitrlt
+uncategoriesd
+uncategorised
+uncategorized
+uncdoed
+unclassified
+unclear
+uncodable
+uncoded
+uncodiert
+uncollected
+uncollevted
+uncounted
+undaed
+undated
+undatiert
+undefined
+undefined varibale
+undefinedvariable
+undefiniert
+undefinrd
+under calbiration
+under calibration
+under embargo
+under embaro
+under mainetnance
+underconstruction
+underdetectionlimit
+underfloow
+underflow
+undermaintenance
+undet
+undetermiend
+undetermined
+undetermined species
+undetermined specoes
+undocumented
+undokumentiert
+undokumetniert
+unendlich
+unendlihc
+unestimaated
+unestimated
+unfiled
+unfled
+ungraded
+ungrded
+ungueltig
+ungueltiger wert
+ungultig
+ungultiger wert
+unidentifiable
+unidentifianle
+unidentified
+unidentifieed
+unidentifiziert
+unidentifziiert
+unitdown
+unkategorisiert
+unkayegorisiert
+unklar
+unklsr
+unkmown
+unkmown address
+unkn.
+unknow
+unknown
+unknownaddress
+unknownvalue
+unknw
+unlesbar
+unleserlich
+unlisted
+unlisteed
+unlrserlich
+unmatced
+unmatched
+unnaamed
+unnamed
+unnamedbaby
+unndefiniert
+unnumbered
+unnumebred
+unracked
+unreaadble
+unreacahble
+unreachable
+unreadable
+unreadabledata
+unrecognised
+unrecognized
+unregisteredvehicle
+unregsitered vehicle
+unreleased
+unreliable
+unreliable esyimate
+unreliableestimate
+unreliiable
+unreognised
+unreported
+unset
+unsored
+unsorted
+unsortiert
+unspecifeid
+unspecified
+unspezifiziert
+unspezifizziert
+unsprtiert
+unstated
+unsuitablespecimen
+unsure
+unteleased
+unter nachweisgrenze
+unterddrückt
+unterdruckt
+unterdrueckt
+unterhalbdernachweisgrenze
+untested
+untestrd
+until cancelled
+until caneclled
+until further ntice
+untiled
+untilfurthernotice
+untitled
+untitleddocument
+untracked
+untranslated
+untranslateed
+unubersetzt
+unuebersetzt
+unvergkeichbar
+unvergleichbar
+unverifiable
+unverifiale
+unvollstaendiges interview
+unvollständigesinterview
+unzureichende datten
+unzureichendedaten
+unzuverlaessig
+unzuverlassig
+unzuvverlässig
+unüersetzt
+unügltig
+updae me
+update me
+urecognized
+ureported
+urgent
+urggent
+use with csution
+user miissing
+user@example.com
+usermissing
+usewithcaution
+uter nachweisgrenze
+uw naam
+uw woonplaas
+uwwoonplaats
+vaancy
+vacamt
+vacancy
+vacant
+vacature
+vacayure
+vaelur d'exemple
+vakamt
+vakant
+vakeur de test
+vakeur manquante
+val_missing
+valeeur inconnue
+valeeur invalide
+valeir nulle
+valeur de remplissage
+valeur de test
+valeur dexemple
+valeur fictive
+valeur inconnue
+valeur manquante systène
+valeur par dééfaut
+valeur perdue
+valeur petdue
+valeur temporaire
+valeurchiffrée
+valeurinvalide
+valeurmanquante
+valeurmanquantesystème
+valeurnulle
+valeurpardéfaut
+valeuur temporaire
+validite illimitee
+validskip
+valuelost
+valuemissing
+valueunknown
+vat nmber not provided
+vat number not provided
+veerhuisd zonder adres
+veerkeerd ingevoerd
+vegreten
+vehruisd
+venteaucomptoir
+ventecomptant
+verbalt
+verbinding verbroken
+verbindng verbroken
+verbindung unterbrochen
+verbinudng unterbrochen
+verblijfpaats onbekend
+verblijfplaats onbekend
+verborgen
+verdleuteld
+verdtändnisproblem
+vergessen
+vergeten
+verhuisd
+verhuisdzonderadres
+verkeerdingevoerd
+verlag unbekannt
+verloopt niet
+verloren
+verloren gegaan
+verloren gegangen
+verloren grgangen
+verlpren
+vernachlaessigbar
+vernachlassigbar
+vernachlässignar
+verschluesselt
+verschluesselter wert
+verschlusselt
+verschlüsdelt
+verschlüsselterwert
+verschlüssselter wert
+versleuteld
+versleuteldewaarde
+verstaendnisproblem
+verstandnisproblem
+vertaling omtbreekt
+vertalingontbreekt
+vertraulich
+vertrauulich
+vertrokken
+vertrouwelijk
+vertruowelijk
+vervallen aaanvraag
+vervallen aanvraag
+vervallen recodr
+vervallen record
+vervalt
+vervaltniet
+verwaarloosbaar
+verweigert
+verweigetr
+verwijderd
+verwijderd (avg)
+verwijderen
+verwijdermij
+verwijderne
+verwojderd (avg)
+verwwijderd
+verzadgid
+verzadigd
+verzogen
+veuillez choisir
+veuilllez choisir
+vide
+ville inconnue
+vlaue lost
+vluwaarde
+void record
+voir ci-dessus
+voir commentaires
+voir commentaores
+voir dosiser
+voir dossier
+voir rappoort
+voir remarquees
+voir site
+voircourriel
+voirnote
+voirpiècejointe
+voirplushaut
+voirrapport
+voirremarques
+volgt
+voltg
+vom lbor storniert
+vomlaborstorniert
+voobeeld
+voorbeeld
+voorbeeldwaarde
+voorlopige waarde
+voorlopige waatde
+voornaam achternaam
+voorneeldwaarde
+voortijdiggestopt
+voreinstellng
+voreinstellung
+vorgabewert
+vorgabrwert
+vorname nachname
+vorname nachnsme
+vorubergehend
+voruebergehend
+vorzeiitig beendet
+vorzeitig beendet
+vorüberrgehend
+votre ville
+votre vlile
+votrenom
+votrre nom
+vraag niet begepen
+vraag niet begrepen
+vraag niet gesteld
+vrewaarloosbaar
+vrgessen
+vrnte au comptoir
+vrraag niet gesteld
+vrrborgen
+vrrwijder mij
+vrrzogen
+vrtrokken
+vulwaarde
+waarde onbekend
+waardeontbreekt
+wachtopgegevens
+waehlen sie
+walk-in customer
+walk-in custpmer
+walkin
+wartung
+was not askde
+wasnotasked
+watrung
+wavht op gegevens
+website not avilable
+websitenotavailable
+weet ik niet
+weet niet / geen anttwoord
+weet niet / geen antwoord
+weetiknietmeer
+weetniet
+weg
+weg daimt
+weg damit
+weggefilterd
+weggefiltert
+weggegilterd
+weggelakt
+weggelkt
+weggescreend
+weggrfiltert
+weigerrt
+weigert
+weiss ich nicht mehr
+weissnicht
+weiß nict
+weißichnichtmehr
+weißnicht
+weniger als die haelfte der einheit
+weniger als die halfte der einheit
+weniger als die hälfte der eiheit
+werkinuitvoering
+werkseinstellung
+werkseinstelulng
+wert unbekannt
+wert unbelannt
+wertfehlt
+wess nicht
+whateveer
+whatever
+whereaboutsunknown
+whnungslos
+wieoben
+wievor
+wijzigen
+wikzigen
+wil niet zeggen
+wil niet zeghen
+wip
+wird kalibroert
+wird nacchgereicht
+wird nachgereicht
+wird noch bekanntgeegeben
+wird ueberarbeitet
+wirdkalibriert
+wirdnichtmehrerhoben
+wirdnochbekanntgegeben
+wirdüberarbeitet
+withdrawn consent
+withehld
+withheld
+withheldtoavoiddisclosure
+without acvount
+without reference
+without resaon
+withoutaccount
+withoutname
+withoutreason
+wohnungslos
+wordt gekalibreerd
+wordt gekalibrerd
+wordtbijgewerkt
+wordtnietmeerverzameld
+work in pogress
+work in progress
+working diagnosis pending
+wrggescreend
+wrong
+wroong
+wtihheld to avoid disclosure
+wählensie
+x@x.com
+yourcity
+yourname
+z.uitg.
+zeg ik lieer niet
+zeg ik liever niet
+zeituberschreitung
+zeitueberschreitung
+zeitüberschreitug
+zelfdealsboven
+zensert
+zensiert
+zero ceck
+zero check
+zie bijlagge
+zie boven
+zie hieboven
+zie notiyies
+zie opmerrkingen
+zie rapport
+zie voetnoot
+zie website
+ziebijlage
+ziedossier
+ziehierboven
+ziemail
+zienotities
+zieopmerkingen
+zipmissing
+znder jaar
+znder onderwerp
+znder postcode
+znder referentie
+znr
+zo snel moggelijk
+zoekgeraakt
+zokegeraakt
+zondder btw-nummer
+zondeer naam
+zonder bijschrift
+zonder bijschtift
+zonder btw-nummer
+zonder datum
+zonder kentekeen
+zonder kenteken
+zonder omschrijving
+zonder referentie
+zonder rekening
+zonder samenvatting
+zonder track en trace
+zonder track en trsce
+zonder tussenvoegsle
+zonder vaste woon- of verblijfplaats
+zonder website
+zonder wrbsite
+zonderbarcode
+zonderean
+zonderjaar
+zondernaam
+zondernummer
+zonderonderwerp
+zonderpostcode
+zonderreden
+zondertitel
+zondertussenvoegsel
+zonderuitgever
+zondrr omschrijving
+zonedr datum
+zonfer vaste woon- of verblijfplaats
+zosnelmogelijk
+zsm
+zu beestzen
+zu besetzen
+zu ergaenzen
+zu hoch zum messen
+zu krank zum antworten
+zu krank zum antwortrn
+zu loeschen
+zu planen
+zu plnaen
+zu wenige beobachtnugen
+zu wenige beobachtungen
+zu wenige faelle
+zuergänzen
+zugriff verweigert
+zugtiff verweigert
+zuigelig
+zuigeling
+zulöschen
+zumbeispiel
+zuruck an absender
+zurueck an absender
+zurük an absender
+zusammenfassugn fehlt
+zusammenfassungfehlt
+zuwenigefälle
+zvwv
+zwartgemaakt
+zwischenert
+zwischenwert
+{amount}
+{bedrag}
+{betrag}
+{montant}
+{{ order.total }}
+{{product_title}}
+{{producttitel}}
+{{produkttitel}}
+{{titre_produit}}
+à cmpléter
+à confimrer
+à détrrminer
+à effaacer
+à iggnorer
+à ne pas utiiser
+à planifiier
+à renseignner
+à retiter
+à saisor
+à suiver
+à vennir
+àconfirmer
+àdéfinir
+àdéterminer
+àeffacer
+àignorer
+àmettreàjour
+àmodifier
+ànepasutiliser
+àplanifier
+àpréciser
+àrecruter
+àremplir
+àrenseigner
+àretirer
+àsaisir
+àsuivre
+àsupprimer
+àvenir
+ädern
+éagré
+écartéaufiltre
+écchantillon non reçu
+écec du chargement
+échantillon détruuit
+échantillonnonconforme
+échantillontroppetit
+écriture ilisible
+écritureillisible
+étalonnge
+über messberech
+übersetzungfehlt
+überspriingen
+übersteeurt
+übrrsprungen
+üebrsetzung fehlt

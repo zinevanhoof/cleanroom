@@ -6,6 +6,12 @@ import { Button } from "@/components/ui/button"
 import { useMe } from "@/composables/useMe"
 import { kratos } from "@/lib/kratos"
 
+/** wide: spans the whole window instead of the centered column, e.g. above the dataset viewer. */
+const props = defineProps<{ wide?: boolean }>()
+
+/** The header's inner width: centered like the pages below it, or the full window. */
+const container = computed(() => props.wide ? "w-full px-3" : "mx-auto w-full max-w-5xl px-4")
+
 const router = useRouter()
 const { reset } = useMe()
 const session = ref<Session | null>()
@@ -36,7 +42,7 @@ async function logout() {
 
 <template>
   <header class="border-b">
-    <div class="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
+    <div class="flex h-14 items-center justify-between" :class="container">
       <div class="flex items-center gap-6">
         <RouterLink :to="{ name: 'home' }" class="font-semibold tracking-tight">
           cleanroom
@@ -74,7 +80,7 @@ async function logout() {
   </header>
 
   <div v-if="session && unverified" class="bg-muted border-b">
-    <p class="mx-auto max-w-5xl px-4 py-2 text-sm">
+    <p class="py-2 text-sm" :class="container">
       Your email address is not verified yet.
       <RouterLink :to="{ name: 'verification' }" class="underline underline-offset-4">
         Verify it now

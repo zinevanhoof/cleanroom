@@ -1,20 +1,15 @@
+import type { MeResponse } from "@/api/auth"
 import { ref } from "vue"
-import { api, ApiError } from "@/lib/api"
-
-export interface Me {
-  id: string
-  email: string
-  emailVerified: boolean
-  limits: { maxFileBytes: number, allowedExtensions: string[] }
-}
+import { getMe } from "@/api/auth"
+import { ApiError } from "@/lib/api"
 
 // Shared across components: undefined while loading, null when signed out.
-const me = ref<Me | null>()
-let pending: Promise<Me | null> | undefined
+const me = ref<MeResponse | null>()
+let pending: Promise<MeResponse | null> | undefined
 
 /** The signed-in user according to our API (which asks Kratos), or null. Cached until `reset()`. */
-export function loadMe(): Promise<Me | null> {
-  pending ??= api<Me>("/api/me")
+export function loadMe(): Promise<MeResponse | null> {
+  pending ??= getMe()
     .then(value => (me.value = value))
     .catch((e) => {
       pending = undefined

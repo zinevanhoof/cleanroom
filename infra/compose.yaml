@@ -1,79 +1,108 @@
 services:
   postgres:
-    image: 'postgres:latest'
+    image: "postgres:latest"
     environment:
-      - 'POSTGRES_DB=mydatabase'
-      - 'POSTGRES_PASSWORD=secret'
-      - 'POSTGRES_USER=myuser'
+      - "POSTGRES_DB=mydatabase"
+      - "POSTGRES_PASSWORD=secret"
+      - "POSTGRES_USER=myuser"
     ports:
-      - '5432:5432'
+      - "5432:5432"
     volumes:
-      - './postgres/init-kratos.sql:/docker-entrypoint-initdb.d/init-kratos.sql:ro'
-  rabbitmq:
-    image: 'rabbitmq:latest'
-    environment:
-      - 'RABBITMQ_DEFAULT_PASS=secret'
-      - 'RABBITMQ_DEFAULT_USER=myuser'
-    ports:
-      - '5672:5672'
+      - "./postgres/init-kratos.sql:/docker-entrypoint-initdb.d/init-kratos.sql:ro"
   garage:
-    image: 'dxflrs/garage:v2.4.1'
-    command: ['/garage', 'server', '--single-node', '--default-bucket']
+    image: "dxflrs/garage:v2.4.1"
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
     environment: &garage-env
-      GARAGE_RPC_SECRET: 'd8169fdc570ac1c1f95ca4c5ad8da020db220d73f834c4428ae452ee54f18795'
-      GARAGE_ADMIN_TOKEN: 'sv9M9M2l5mJWqsXtPbuT6V0IXaTLBEizWLwro8B825A='
-      GARAGE_DEFAULT_ACCESS_KEY: 'GKc3b23699bf4e90d9c136fca4af95af73'
-      GARAGE_DEFAULT_SECRET_KEY: '1ad0f60ab53c97527508189bcb348c2b4d8a69177f4e421bb1cbe9d7fdf6e9e2'
-      GARAGE_DEFAULT_BUCKET: 'uploads'
+      GARAGE_RPC_SECRET: "d8169fdc570ac1c1f95ca4c5ad8da020db220d73f834c4428ae452ee54f18795"
+      GARAGE_ADMIN_TOKEN: "sv9M9M2l5mJWqsXtPbuT6V0IXaTLBEizWLwro8B825A="
+      GARAGE_DEFAULT_ACCESS_KEY: "GKc3b23699bf4e90d9c136fca4af95af73"
+      GARAGE_DEFAULT_SECRET_KEY: "1ad0f60ab53c97527508189bcb348c2b4d8a69177f4e421bb1cbe9d7fdf6e9e2"
+      GARAGE_DEFAULT_BUCKET: "uploads"
     ports:
-      - '3900:3900'
-      - '3903:3903'
+      - "3900:3900"
+      - "3903:3903"
     volumes:
-      - './garage/garage.toml:/etc/garage.toml:ro'
+      - "./garage/garage.toml:/etc/garage.toml:ro"
   # Creates the lake/exports buckets and the CORS rule on uploads (see garage/init.sh). Idempotent.
   # Stays running and turns healthy once done, so `docker compose up --wait` (Spring Boot) waits for it.
   garage-init:
-    image: 'curlimages/curl:8.17.0'
-    entrypoint: ['/bin/sh', '/init.sh']
+    image: "curlimages/curl:8.17.0"
+    entrypoint: ["/bin/sh", "/init.sh"]
     environment:
       <<: *garage-env
-      CORS_ORIGIN: 'http://localhost:5173'
+      CORS_ORIGIN: "http://localhost:5173"
     volumes:
-      - './garage/init.sh:/init.sh:ro'
+      - "./garage/init.sh:/init.sh:ro"
     depends_on:
       - garage
     healthcheck:
-      test: ['CMD', 'test', '-f', '/tmp/ready']
+      test: ["CMD", "test", "-f", "/tmp/ready"]
       interval: 2s
       timeout: 2s
       retries: 30
     restart: on-failure
   kratos-migrate:
-    image: 'oryd/kratos:v26.2.0'
-    command: ['-c', '/etc/config/kratos/kratos.yml', 'migrate', 'sql', '-e', '--yes']
+    image: "oryd/kratos:v26.2.0"
+    command:
+      ["-c", "/etc/config/kratos/kratos.yml", "migrate", "sql", "-e", "--yes"]
     environment:
-      - 'DSN=postgres://kratos:secret@postgres:5432/kratos?sslmode=disable&max_conns=20&max_idle_conns=4'
+      - "DSN=postgres://kratos:secret@postgres:5432/kratos?sslmode=disable&max_conns=20&max_idle_conns=4"
     volumes:
-      - './kratos:/etc/config/kratos:ro'
+      - "./kratos:/etc/config/kratos:ro"
     depends_on:
       - postgres
     restart: on-failure
   kratos:
-    image: 'oryd/kratos:v26.2.0'
-    command: ['serve', '-c', '/etc/config/kratos/kratos.yml', '--dev', '--watch-courier']
+    image: "oryd/kratos:v26.2.0"
+    command:
+      [
+        "serve",
+        "-c",
+        "/etc/config/kratos/kratos.yml",
+        "--dev",
+        "--watch-courier",
+      ]
     environment:
-      - 'DSN=postgres://kratos:secret@postgres:5432/kratos?sslmode=disable&max_conns=20&max_idle_conns=4'
+      - "DSN=postgres://kratos:secret@postgres:5432/kratos?sslmode=disable&max_conns=20&max_idle_conns=4"
     ports:
-      - '4433:4433' # public
-      - '4434:4434' # admin
+      - "4433:4433" # public
+      - "4434:4434" # admin
     volumes:
-      - './kratos:/etc/config/kratos:ro'
+      - "./kratos:/etc/config/kratos:ro"
     depends_on:
       kratos-migrate:
         condition: service_completed_successfully
     restart: unless-stopped
   mailslurper:
-    image: 'oryd/mailslurper:latest-smtps'
+    image: "oryd/mailslurper:latest-smtps"
     ports:
-      - '4436:4436' # web UI
-      - '4437:4437' # API
+      - "4436:4436" # web UI
+      - "4437:4437" # API
+  # Database viewer on http://localhost:5050 (no login). The Postgres server is pre-registered;
+  # its password is `secret` (asked once, then saved).
+  pgadmin:
+    image: "dpage/pgadmin4:latest"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: "admin@cleanroom.dev"
+      PGADMIN_DEFAULT_PASSWORD: "secret"
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "5050:80"
+    volumes:
+      - "./pgadmin/servers.json:/pgadmin4/servers.json:ro"
+    depends_on:
+      - postgres
+  # Placeholder detector (detector/rust-detector): POST /score on http://localhost:8095, model inside the image.
+  # The first start builds the image from gitignored training output (detector/models), which must exist, so it is
+  # in the profile "detector": the app's bootRun turns that profile on when the image or those files are there.
+  # Without it, scans run without the detector.
+  detector:
+    profiles: ["detector"]
+    build:
+      context: "../detector"
+      dockerfile: "rust-detector/Dockerfile"
+    image: "cleanroom-detector:latest"
+    ports:
+      - "8095:8095"
+    restart: unless-stopped

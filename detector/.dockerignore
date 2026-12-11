@@ -1,0 +1,10 @@
+# Build context for rust-detector/Dockerfile: only the Rust sources and the trimmed detector it puts in the image
+# (data/, the other models and the Rust build output stay out; data/ alone is several GB).
+*
+!rust-detector/Cargo.toml
+!rust-detector/Cargo.lock
+!rust-detector/src
+!models/detector-qwen4b-final-nlfrdeen/detector.json
+!models/potion-qwen4b-tables-nlfrdeen/config.json
+!models/potion-qwen4b-tables-nlfrdeen/tokenizer.json
+!models/potion-qwen4b-tables-nlfrdeen/model.safetensors

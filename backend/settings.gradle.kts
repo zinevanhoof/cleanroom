@@ -6,4 +6,4 @@ dependencyResolutionManagement {
 	}
 }
 
-include("cleanroom-api", "cleanroom-worker", "cleanroom-shared", "cleanroom-db")
+include("cleanroom-app")

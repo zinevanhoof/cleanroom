@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import AppHeader from "@/components/AppHeader.vue"
 import UploadZone from "@/components/datasets/UploadZone.vue"
 </script>
 
 <template>
-  <div class="flex min-h-svh flex-col">
-    <AppHeader />
+  <div class="flex flex-1 flex-col">
 
     <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-16 px-4 py-20">
       <section class="flex flex-col items-center gap-6 text-center">

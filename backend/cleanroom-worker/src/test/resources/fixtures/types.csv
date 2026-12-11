@@ -1,4 +1,0 @@
-bigint,hugeint,double,time,timestamptz,interval,uuid,json,mostly_text
-3000000000,99999999999999999999,1e3,10:00,2024-01-02T10:00:00Z,1 day,550e8400-e29b-41d4-a716-446655440000,"{""a"": 1}",hello
--9000000000000000000,1,2.5E-4,23:59:59,2024-01-02 10:00:00+02:00,3 hours,6ba7b810-9dad-11d1-80b4-00c04fd430c8,"[1, 2]",world
-1,2,inf,08:15:30.5,2024-01-02 10:00:00 Europe/Brussels,2 weeks 1 day,6ba7b811-9dad-11d1-80b4-00c04fd430c8,"{""b"": [true]}",42

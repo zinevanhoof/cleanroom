@@ -1,0 +1,115 @@
+package com.zinevanhoof.cleanroom.storage;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.zinevanhoof.cleanroom.duckdb.LakeColumn;
+import com.zinevanhoof.cleanroom.duckdb.LakeSnapshot;
+import com.zinevanhoof.cleanroom.duckdb.LakeTable;
+import com.zinevanhoof.cleanroom.lake.LakeConnections;
+import com.zinevanhoof.cleanroom.lake.LakeSettings;
+import lombok.extern.slf4j.Slf4j;
+import org.duckdb.DuckDBConnection;
+import org.springframework.beans.factory.DisposableBean;
+import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
+import org.springframework.stereotype.Component;
+
+/**
+ * Reads rows of a dataset version straight from the lake, a page at a time by rowid range ({@link #page}). One
+ * in-memory DuckDB per API process has the DuckLake attached read-only; each read uses its own duplicate of that
+ * connection. Attaching happens on first use and is retried when it fails (e.g. before any upload created the DuckLake
+ * catalog). Versions are read by snapshot ({@code AT (VERSION => …)}), so a read is never affected by a worker writing
+ * the next version.
+ */
+@Slf4j
+@Component
+public class LakeReader implements DisposableBean {
+
+	private final LakeSettings settings;
+
+	private DuckDBConnection lake;
+
+	LakeReader(LakeProperties properties, JdbcConnectionDetails postgres) {
+		this.settings = new LakeSettings(properties.s3Endpoint(), properties.s3Region(), properties.s3AccessKey(),
+				properties.s3SecretKey(), properties.bucket(), postgres.getJdbcUrl(), postgres.getUsername(),
+				postgres.getPassword(), properties.memoryLimit(), properties.threads(), null,
+				properties.extensionDirectory());
+	}
+
+	/**
+	 * Reads rows {@code offset} to {@code offset + limit} as a rowid range: a version's rows have consecutive rowids,
+	 * so row n is rowid {@code firstRowId + n}. DuckDB then only reads the files and row groups holding those rows,
+	 * where {@code ORDER BY rowid OFFSET} would sort the whole table.
+	 *
+	 * @param columns the columns to read, in order
+	 * @return the rows in row-id order; each value in its string form, nested values as JSON-like text, NULL as null
+	 */
+	public List<List<String>> page(LakeTable table, LakeSnapshot snapshot, List<LakeColumn> columns, long offset, int limit)
+			throws SQLException {
+		String select = String.join(", ", columns.stream().map(column -> "CAST(" + column.sql() + " AS VARCHAR)").toList());
+		String sql = "SELECT %s FROM %s WHERE rowid >= ? AND rowid < ? ORDER BY rowid"
+			.formatted(select, table.sqlAt(snapshot.snapshotId()));
+		List<List<String>> rows = new ArrayList<>();
+		try (Connection connection = connection()) {
+			long first = snapshot.firstRowId() + offset;
+			try (PreparedStatement statement = connection.prepareStatement(sql)) {
+				statement.setLong(1, first);
+				statement.setLong(2, first + limit);
+				try (ResultSet result = statement.executeQuery()) {
+					while (result.next()) {
+						List<String> row = new ArrayList<>(columns.size());
+						for (int i = 1; i <= columns.size(); i++)
+							row.add(result.getString(i));
+						rows.add(row);
+					}
+				}
+			}
+		}
+		return rows;
+	}
+
+	/**
+	 * Whether {@code value} casts to the DuckDB type {@code type} (e.g. {@code BIGINT}, {@code DATE}); used to check a
+	 * replacement before an action is queued. Runs on a fresh in-memory DuckDB without the lake, which a cast does not
+	 * need.
+	 *
+	 * @param type a type name from a version's columns ({@code LakeColumn.type}), never user input
+	 */
+	public boolean castable(String value, String type) throws SQLException {
+		try (Connection connection = DriverManager.getConnection("jdbc:duckdb:");
+				PreparedStatement statement = connection.prepareStatement("SELECT TRY_CAST(? AS %s) IS NOT NULL".formatted(type))) {
+			statement.setString(1, value);
+			try (ResultSet result = statement.executeQuery()) {
+				result.next();
+				return result.getBoolean(1);
+			}
+		}
+	}
+
+	private synchronized Connection connection() throws SQLException {
+		if (lake == null) {
+			DuckDBConnection connection = (DuckDBConnection) DriverManager.getConnection("jdbc:duckdb:");
+			try {
+				LakeConnections.configure(connection, settings, true);
+			}
+			catch (SQLException | RuntimeException e) {
+				connection.close();
+				throw e;
+			}
+			lake = connection;
+		}
+		return lake.duplicate();
+	}
+
+	@Override
+	public synchronized void destroy() throws SQLException {
+		if (lake != null)
+			lake.close();
+	}
+
+}

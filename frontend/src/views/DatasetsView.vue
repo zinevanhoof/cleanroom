@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import type { Dataset } from "@/lib/datasets"
+import type { DatasetResponse } from "@/api/dataset"
 import { CircleAlert } from "@lucide/vue"
 import { onMounted, ref } from "vue"
 import { RouterLink } from "vue-router"
-import AppHeader from "@/components/AppHeader.vue"
 import PhaseBadge from "@/components/datasets/PhaseBadge.vue"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -15,10 +14,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { listDatasets } from "@/lib/datasets"
+import { listDatasets } from "@/api/dataset"
 import { formatBytes, formatDate } from "@/lib/format"
 
-const datasets = ref<Dataset[]>()
+const datasets = ref<DatasetResponse[]>()
 const error = ref<string>()
 
 onMounted(async () => {
@@ -32,8 +31,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="flex min-h-svh flex-col">
-    <AppHeader />
+  <div class="flex flex-1 flex-col">
     <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-10">
       <div class="flex items-center justify-between">
         <h1 class="text-2xl font-semibold tracking-tight">

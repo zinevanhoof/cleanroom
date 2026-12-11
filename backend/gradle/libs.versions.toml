@@ -1,7 +1,6 @@
 # Explicit library/BOM versions. Spring Boot-managed dependencies stay versionless.
-# Gradle plugin versions are declared in the root build.gradle.kts.
+# Gradle plugin versions are declared in cleanroom-app/build.gradle.kts.
 [versions]
-spring-ai = "2.0.1"
-spring-modulith = "2.1.1"
-spring-cloud-aws = "4.2.0"
+spring-ai = "2.1.0"
+spring-cloud-aws = "4.2.2"
 duckdb = "1.5.6.0"

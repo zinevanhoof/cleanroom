@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { useMe } from "@/composables/useMe"
-import { confirmDataset, createDataset, uploadToPresignedUrl } from "@/lib/datasets"
+import { confirmDataset, createDataset, uploadToPresignedUrl } from "@/api/dataset"
 import { formatBytes } from "@/lib/format"
 
 type Failure =

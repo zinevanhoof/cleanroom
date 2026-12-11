@@ -1,0 +1,23 @@
+[package]
+name = "rust-detector"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "rust_detector"
+
+[dependencies]
+anyhow = "1.0.104"
+axum = "0.8.9"
+futures-util = { version = "0.3.34", default-features = false }
+model2vec-rs = "0.4.0"
+ndarray = "0.17.2"
+rayon = "1.12.0"
+regex = "1.13.1"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "signal"] }
+
+[dev-dependencies]
+http-body-util = "0.1.5"
+tower = { version = "0.5.3", features = ["util"] }

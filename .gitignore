@@ -1,3 +1,8 @@
 CLAUDE.md
 .vscode
 customers_messy.csv
+
+# Local LLM: machine paths, log and pid of the llama-server started by infra/llm/start.sh
+infra/llm/llm.env
+infra/llm/llama-server.log
+infra/llm/llama-server.pid

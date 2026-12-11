@@ -1,0 +1,120 @@
+{
+ "detector": "split (train tables only)",
+ "trials": 8,
+ "seed": 0,
+ "columns": {
+  "single language | fr/Product/name": 17577,
+  "single language | en/Product/name": 16616,
+  "single language | fr/Book/name": 16177,
+  "single language | fr/Product/description": 15012,
+  "single language | fr/Recipe/name": 13743,
+  "single language | fr/Question/text": 11436,
+  "multilingual | all/Product/name": 48353,
+  "multilingual | all/Product/description": 35867,
+  "multilingual | all/Question/name": 35767,
+  "multilingual | all/Book/name": 33354,
+  "multilingual | all/Recipe/name": 31276,
+  "multilingual | all/Question/text": 27199
+ },
+ "summary": {
+  "single language | 1k": {
+   "placeholders": 240,
+   "recall@5": 0.6,
+   "recall@20": 0.875,
+   "recall@50": 0.9458333333333333,
+   "recall@100": 0.9791666666666666,
+   "recall@200": 1.0,
+   "recall@500": 1.0,
+   "recall@1%": 0.7666666666666667,
+   "recall@max(50,1%)": 0.9458333333333333
+  },
+  "single language | 3k": {
+   "placeholders": 240,
+   "recall@5": 0.6916666666666667,
+   "recall@20": 0.8875,
+   "recall@50": 0.9291666666666667,
+   "recall@100": 0.9583333333333334,
+   "recall@200": 0.9833333333333333,
+   "recall@500": 1.0,
+   "recall@1%": 0.9041666666666667,
+   "recall@max(50,1%)": 0.9291666666666667
+  },
+  "single language | 10k": {
+   "placeholders": 240,
+   "recall@5": 0.6583333333333333,
+   "recall@20": 0.8625,
+   "recall@50": 0.8958333333333334,
+   "recall@100": 0.9166666666666666,
+   "recall@200": 0.9458333333333333,
+   "recall@500": 0.9708333333333333,
+   "recall@1%": 0.9166666666666666,
+   "recall@max(50,1%)": 0.9166666666666666
+  },
+  "single language | 10k-30k": {
+   "placeholders": 240,
+   "recall@5": 0.6458333333333334,
+   "recall@20": 0.825,
+   "recall@50": 0.8916666666666667,
+   "recall@100": 0.9083333333333333,
+   "recall@200": 0.925,
+   "recall@500": 0.9416666666666667,
+   "recall@1%": 0.9166666666666666,
+   "recall@max(50,1%)": 0.9166666666666666
+  },
+  "multilingual | 1k": {
+   "placeholders": 240,
+   "recall@5": 0.475,
+   "recall@20": 0.875,
+   "recall@50": 0.9416666666666667,
+   "recall@100": 0.975,
+   "recall@200": 0.9916666666666667,
+   "recall@500": 1.0,
+   "recall@1%": 0.7625,
+   "recall@max(50,1%)": 0.9416666666666667
+  },
+  "multilingual | 3k": {
+   "placeholders": 240,
+   "recall@5": 0.625,
+   "recall@20": 0.8416666666666667,
+   "recall@50": 0.9208333333333333,
+   "recall@100": 0.9458333333333333,
+   "recall@200": 0.9791666666666666,
+   "recall@500": 0.9875,
+   "recall@1%": 0.8666666666666667,
+   "recall@max(50,1%)": 0.9208333333333333
+  },
+  "multilingual | 10k": {
+   "placeholders": 240,
+   "recall@5": 0.65,
+   "recall@20": 0.8,
+   "recall@50": 0.8791666666666667,
+   "recall@100": 0.9166666666666666,
+   "recall@200": 0.9416666666666667,
+   "recall@500": 0.9583333333333334,
+   "recall@1%": 0.9166666666666666,
+   "recall@max(50,1%)": 0.9166666666666666
+  },
+  "multilingual | 10k-30k": {
+   "placeholders": 240,
+   "recall@5": 0.5583333333333333,
+   "recall@20": 0.6583333333333333,
+   "recall@50": 0.7416666666666667,
+   "recall@100": 0.8,
+   "recall@200": 0.8625,
+   "recall@500": 0.9291666666666667,
+   "recall@1%": 0.8958333333333334,
+   "recall@max(50,1%)": 0.8958333333333334
+  },
+  "multilingual | 30k+": {
+   "placeholders": 200,
+   "recall@5": 0.565,
+   "recall@20": 0.67,
+   "recall@50": 0.72,
+   "recall@100": 0.76,
+   "recall@200": 0.825,
+   "recall@500": 0.9,
+   "recall@1%": 0.87,
+   "recall@max(50,1%)": 0.87
+  }
+ }
+}

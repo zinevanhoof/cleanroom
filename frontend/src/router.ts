@@ -5,9 +5,10 @@ import { loadMe } from "@/composables/useMe"
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: "/", name: "home", component: () => import("@/views/LandingView.vue") },
-    { path: "/datasets", name: "datasets", component: () => import("@/views/DatasetsView.vue"), meta: { requiresAuth: true } },
-    { path: "/datasets/:id", name: "dataset", component: () => import("@/views/DatasetView.vue"), props: true, meta: { requiresAuth: true } },
+    // `header`: shown below the app's one AppHeader (see App.vue); the auth pages have their own full-screen layout.
+    { path: "/", name: "home", component: () => import("@/views/LandingView.vue"), meta: { header: true } },
+    { path: "/datasets", name: "datasets", component: () => import("@/views/DatasetsView.vue"), meta: { requiresAuth: true, header: true } },
+    { path: "/datasets/:id", name: "dataset", component: () => import("@/views/DatasetView.vue"), props: true, meta: { requiresAuth: true, header: true } },
     { path: "/login", name: "login", component: () => import("@/views/auth/LoginView.vue") },
     { path: "/registration", name: "registration", component: () => import("@/views/auth/RegistrationView.vue") },
     { path: "/verification", name: "verification", component: () => import("@/views/auth/VerificationView.vue") },
