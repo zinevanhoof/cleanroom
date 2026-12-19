@@ -12,15 +12,14 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
+import java.util.List;
 import java.util.Map;
 
 import com.zinevanhoof.cleanroom.TestcontainersConfiguration;
 import com.zinevanhoof.cleanroom.WorkerTestSupport;
 import com.zinevanhoof.cleanroom.WorkerTestSupport.Upload;
 import com.zinevanhoof.cleanroom.version.ColumnProfile;
-import com.zinevanhoof.cleanroom.version.ColumnProfile.Shape;
-import com.zinevanhoof.cleanroom.version.ColumnProfile.ValueCluster;
-import com.zinevanhoof.cleanroom.version.ColumnProfile.Variant;
+import com.zinevanhoof.cleanroom.version.ColumnShape;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,6 +64,7 @@ class ProfilePipelineTests {
 			.anySatisfy(object -> assertThat(object.key()).contains(lakeTable).endsWith(".parquet"));
 
 		Map<String, ColumnProfile> columns = support.profiles(upload.datasetId(), 1);
+		Map<String, List<ColumnShape>> shapes = support.shapes(upload.datasetId(), 1);
 		assertThat(columns.keySet()).containsExactly("id", "first_name", "last_name", "email", "signup_date", "last_login",
 				"age", "balance", "is_active", "country");
 		// CSV carries no types: every column is text, exactly as in the file.
@@ -80,33 +80,21 @@ class ProfilePipelineTests {
 		assertColumn(columns, "country", 6, 4, 13);
 
 		// 176 ISO dates and 16 written as dd/mm/yyyy.
-		assertThat(columns.get("signup_date").shapes()).extracting(Shape::shape, Shape::count)
+		assertThat(shapes.get("signup_date")).extracting(ColumnShape::getShape, ColumnShape::getCount)
 			.containsExactly(tuple("9999-99-99", 176L), tuple("99/99/9999", 16L));
-		assertThat(columns.get("signup_date").shapeCount()).isEqualTo(2);
+		assertThat(columns.get("signup_date").getShapeCount()).isEqualTo(2);
 		// 187 two-digit ages and 9 "n/a": the placeholder has a shape of its own.
-		assertThat(columns.get("age").shapes()).extracting(Shape::shape, Shape::count, Shape::distinctValues)
+		assertThat(shapes.get("age")).extracting(ColumnShape::getShape, ColumnShape::getCount, ColumnShape::getDistinctValues)
 			.containsExactly(tuple("99", 187L, 57L), tuple("a/a", 9L, 1L));
-		assertThat(columns.get("age").shapes().get(1).examples()).containsExactly("n/a");
-		assertThat(columns.get("age").shapes().getFirst().examples()).hasSize(3);
+		assertThat(shapes.get("age").get(1).getExamples()).containsExactly("n/a");
+		assertThat(shapes.get("age").getFirst().getExamples()).hasSize(3);
 		// Full length, never collapsed: Liam/Noah/… are Aaaa, Olivia is Aaaaaa.
-		assertThat(columns.get("first_name").shapes()).extracting(Shape::shape)
+		assertThat(shapes.get("first_name")).extracting(ColumnShape::getShape)
 			.containsExactly("Aaaa", "Aaaaa", "Aaaaaa", "Aaa");
 		// Shapes are of trimmed values: " Belgium " is Aaaaaaa like Belgium.
-		assertThat(columns.get("country").shapes()).extracting(Shape::shape, Shape::count)
+		assertThat(shapes.get("country")).extracting(ColumnShape::getShape, ColumnShape::getCount)
 			.startsWith(tuple("Aaaaaaa", 75L), tuple("Aaaaaa", 50L));
-		assertThat(columns.get("balance").shapes()).extracting(Shape::shape).contains("€99,99");
-
-		assertThat(columns.get("country").sampleValues()).containsExactly("France", "Germany", "Belgium", "Netherlands", "belgium");
-		assertThat(columns.get("country").valueClusters()).extracting(ValueCluster::canonical, ValueCluster::totalCount)
-			.containsExactly(tuple("Belgium", 55L), tuple("Germany", 50L), tuple("Netherlands", 35L));
-		ValueCluster belgium = columns.get("country").valueClusters().getFirst();
-		assertThat(belgium.variants()).extracting(Variant::value)
-			.containsExactlyInAnyOrder("Belgium", "belgium", " Belgium ", "Belgie", "België");
-		// Codes are not names: BE stays on its own, so it is in no cluster.
-		assertThat(columns.get("country").valueClusters()).flatExtracting(ValueCluster::variants).extracting(Variant::value)
-			.doesNotContain("BE", "NL", "France");
-		// Unique-ish columns are not clustered.
-		assertThat(columns.get("email").valueClusters()).isEmpty();
+		assertThat(shapes.get("balance")).extracting(ColumnShape::getShape).contains("€99,99");
 	}
 
 	@Test
@@ -114,22 +102,22 @@ class ProfilePipelineTests {
 		Upload upload = support.profiled("csv", fixture("edge-cases.csv"));
 
 		Map<String, ColumnProfile> columns = support.profiles(upload.datasetId(), 1);
+		Map<String, List<ColumnShape>> shapes = support.shapes(upload.datasetId(), 1);
 		// Headers with quotes and spaces survive as column names (and are quoted in every query).
 		assertThat(columns.keySet()).containsExactly("weird \"quoted\" name", "with space", "all_null", "ninety_eight");
 		assertColumn(columns, "with space", 0, 0, 50);
-		assertThat(columns.get("with space").shapes()).extracting(Shape::shape, Shape::count)
+		assertThat(shapes.get("with space")).extracting(ColumnShape::getShape, ColumnShape::getCount)
 			.containsExactly(tuple("99", 41L), tuple("9", 9L));
 		assertColumn(columns, "all_null", 50, 0, 0);
-		assertThat(columns.get("all_null").sampleValues()).isEmpty();
-		assertThat(columns.get("all_null").shapes()).isEmpty();
-		assertThat(columns.get("all_null").shapeCount()).isZero();
+		assertThat(shapes.get("all_null")).isEmpty();
+		assertThat(columns.get("all_null").getShapeCount()).isZero();
 	}
 
 	@Test
 	void shapesKeepEveryCharacterAndKnowUnicodeLetters() throws Exception {
 		Upload upload = support.profiled("csv", "name\nBelgië\nÉCOLE x1\nn/a\n".getBytes(StandardCharsets.UTF_8));
 
-		assertThat(support.profiles(upload.datasetId(), 1).get("name").shapes()).extracting(Shape::shape)
+		assertThat(support.shapes(upload.datasetId(), 1).get("name")).extracting(ColumnShape::getShape)
 			.containsExactlyInAnyOrder("Aaaaaa", "AAAAA a9", "a/a");
 	}
 
@@ -146,6 +134,7 @@ class ProfilePipelineTests {
 
 		Map<String, String> types = support.types(upload.datasetId(), 1);
 		Map<String, ColumnProfile> columns = support.profiles(upload.datasetId(), 1);
+		Map<String, List<ColumnShape>> shapes = support.shapes(upload.datasetId(), 1);
 		assertThat(types.get("n")).isEqualTo("BIGINT");
 		assertThat(types.get("label")).isEqualTo("VARCHAR");
 		assertThat(types.get("day")).isEqualTo("DATE");
@@ -153,12 +142,12 @@ class ProfilePipelineTests {
 		assertThat(types.get("mood")).isEqualTo("VARCHAR");
 		assertThat(types.get("nested")).isEqualTo("STRUCT(a BIGINT)");
 		// Typed columns get shapes of their string form; nested ones none.
-		assertThat(columns.get("n").shapes()).extracting(Shape::shape, Shape::count)
+		assertThat(shapes.get("n")).extracting(ColumnShape::getShape, ColumnShape::getCount)
 			.containsExactlyInAnyOrder(tuple("9", 10L), tuple("99", 10L));
-		assertThat(columns.get("day").shapes()).extracting(Shape::shape).containsExactly("9999-99-99");
-		assertThat(columns.get("nested").shapes()).isEmpty();
-		assertThat(columns.get("nested").distinctCount()).isEqualTo(20);
-		assertThat(columns.get("n").blankCount()).isZero();
+		assertThat(shapes.get("day")).extracting(ColumnShape::getShape).containsExactly("9999-99-99");
+		assertThat(shapes.get("nested")).isEmpty();
+		assertThat(columns.get("nested").getDistinctCount()).isEqualTo(20);
+		assertThat(columns.get("n").getBlankCount()).isZero();
 	}
 
 	@Test
@@ -167,10 +156,11 @@ class ProfilePipelineTests {
 
 		Map<String, String> types = support.types(upload.datasetId(), 1);
 		Map<String, ColumnProfile> columns = support.profiles(upload.datasetId(), 1);
+		Map<String, List<ColumnShape>> shapes = support.shapes(upload.datasetId(), 1);
 		assertThat(types.get("order_id")).isEqualTo("BIGINT");
 		assertThat(types.get("paid")).isEqualTo("BOOLEAN");
 		assertThat(types.get("amount")).isEqualTo("DOUBLE");
-		assertThat(columns.get("amount").shapes()).extracting(Shape::shape).contains("9.99", "9.9");
+		assertThat(shapes.get("amount")).extracting(ColumnShape::getShape).contains("9.99", "9.9");
 	}
 
 	@Test
@@ -200,9 +190,9 @@ class ProfilePipelineTests {
 
 	private static void assertColumn(Map<String, ColumnProfile> columns, String name, long nulls, long blanks, long distinct) {
 		ColumnProfile column = columns.get(name);
-		assertThat(column.nullCount()).as("%s nulls", name).isEqualTo(nulls);
-		assertThat(column.blankCount()).as("%s blanks", name).isEqualTo(blanks);
-		assertThat(column.distinctCount()).as("%s distinct", name).isEqualTo(distinct);
+		assertThat(column.getNullCount()).as("%s nulls", name).isEqualTo(nulls);
+		assertThat(column.getBlankCount()).as("%s blanks", name).isEqualTo(blanks);
+		assertThat(column.getDistinctCount()).as("%s distinct", name).isEqualTo(distinct);
 	}
 
 }

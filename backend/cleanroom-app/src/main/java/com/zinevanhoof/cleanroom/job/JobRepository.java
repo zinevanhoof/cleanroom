@@ -38,16 +38,43 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
 	List<Job> lockStaleRunning(long staleAfterSeconds, int batchSize);
 
 	/**
-	 * The oldest QUEUED job, locked for this transaction. SKIP LOCKED leaves a job another worker is claiming to that
-	 * worker, so concurrent workers each get a different job.
+	 * The oldest QUEUED job that may run now, locked for this transaction: its dataset has no RUNNING job (a dataset's
+	 * jobs run one at a time, in order) and its owner has fewer than {@code maxRunningPerUser} RUNNING jobs. Call it
+	 * under {@link #lockClaims}, so two workers cannot both see room for the same dataset or owner. SKIP LOCKED leaves a
+	 * job another worker is claiming to that worker.
 	 */
 	@Query(value = """
-			select id from job
-			where status = 'QUEUED'
-			order by created_at
+			select j.id from job j
+			where j.status = 'QUEUED'
+			  and not exists (select 1 from job r where r.dataset_id = j.dataset_id and r.status = 'RUNNING')
+			  and (select count(*) from job r where r.owner_id = j.owner_id and r.status = 'RUNNING') < :maxRunningPerUser
+			  and not exists (select 1 from job e where e.dataset_id = j.dataset_id and e.status = 'QUEUED'
+			                  and e.created_at < j.created_at)
+			order by j.created_at
 			limit 1
-			for update skip locked""", nativeQuery = true)
-	Optional<UUID> lockNextQueued();
+			for update of j skip locked""", nativeQuery = true)
+	Optional<UUID> lockNextQueued(int maxRunningPerUser);
+
+	/** Serializes claims over all worker threads and instances, until the transaction ends. */
+	@Query(value = "select pg_advisory_xact_lock(hashtext('cleanroom.job.claim'))::text", nativeQuery = true)
+	String lockClaims();
+
+	/**
+	 * Removes a scan's QUEUED or RUNNING job. A worker running it finds its claim gone at its next write and discards
+	 * its work (scans only read, so nothing is left behind).
+	 */
+	@Modifying
+	@Query(value = "delete from job where scan_id = :scanId and status in ('QUEUED', 'RUNNING')", nativeQuery = true)
+	int deleteActiveScanJob(UUID scanId);
+
+	/** Removes an action's job while it is still QUEUED; returns 0 when it already started (or is gone). */
+	@Modifying
+	@Query(value = "delete from job where action_id = :actionId and status = 'QUEUED'", nativeQuery = true)
+	int deleteQueuedApplyJob(UUID actionId);
+
+	/** A dataset's QUEUED and RUNNING jobs, in queue order. */
+	@Query("select j from Job j where j.dataset.id in :datasetIds and j.status in :statuses order by j.createdAt")
+	List<Job> findByDatasetIdsAndStatusIn(Collection<UUID> datasetIds, Collection<JobStatus> statuses);
 
 	/** Moves a QUEUED job to RUNNING for this worker. Returns 0 when it is not QUEUED (already claimed, done or failed). */
 	@Modifying

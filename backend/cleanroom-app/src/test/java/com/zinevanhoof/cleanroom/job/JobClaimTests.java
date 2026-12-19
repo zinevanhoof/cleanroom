@@ -19,9 +19,10 @@ import com.zinevanhoof.cleanroom.config.WorkerProperties;
 import com.zinevanhoof.cleanroom.duckdb.LakeColumn;
 import com.zinevanhoof.cleanroom.duckdb.LakeSnapshot;
 import com.zinevanhoof.cleanroom.job.JobHeartbeats.Heartbeat;
-import com.zinevanhoof.cleanroom.job.JobStore.Claim;
-import com.zinevanhoof.cleanroom.profile.ProfileStore;
+import com.zinevanhoof.cleanroom.job.JobClaims.Claim;
+import com.zinevanhoof.cleanroom.profile.ProfileJobStore;
 import com.zinevanhoof.cleanroom.version.ColumnProfile;
+import com.zinevanhoof.cleanroom.version.ColumnShape;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -37,10 +38,10 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 class JobClaimTests {
 
 	@Autowired
-	JobStore jobs;
+	JobClaims jobs;
 
 	@Autowired
-	ProfileStore profileStore;
+	ProfileJobStore profileJobStore;
 
 	@Autowired
 	JdbcClient db;
@@ -109,9 +110,10 @@ class JobClaimTests {
 		Claim mine = jobs.claim(jobId).orElseThrow();
 		reclaimByAnotherWorker(jobId);
 
-		ColumnProfile column = new ColumnProfile(0, 0, 0, 1, List.of("1"),
-				List.of(), 0, List.of());
-		assertThatThrownBy(() -> profileStore.complete(mine, new LakeSnapshot(1, 0, 1),
+		UUID profileId = UUID.randomUUID();
+		ColumnProfile column = new ColumnProfile(profileId, mine.dataset().getId(), 0, 0, 1, 1,
+				List.of(new ColumnShape(profileId, 0, "9", 1, 1, List.of("1"))));
+		assertThatThrownBy(() -> profileJobStore.complete(mine, new LakeSnapshot(1, 0, 1),
 				List.of(new LakeColumn(0, "id", "VARCHAR")), List.of(column)))
 			.isInstanceOf(JobLostException.class);
 
@@ -120,6 +122,8 @@ class JobClaimTests {
 		assertThat(db.sql("SELECT status FROM dataset WHERE id = ?").param(mine.dataset().getId()).query(String.class).single())
 			.isEqualTo("UPLOADED");
 		assertThat(db.sql("SELECT count(*) FROM dataset_version WHERE dataset_id = ?").param(mine.dataset().getId())
+			.query(Long.class).single()).isZero();
+		assertThat(db.sql("SELECT count(*) FROM column_shape WHERE profile_id = ?").param(profileId)
 			.query(Long.class).single()).isZero();
 	}
 
@@ -144,8 +148,8 @@ class JobClaimTests {
 		OffsetDateTime claimedAt = heartbeat(jobId);
 		JobHeartbeats heartbeats = new JobHeartbeats(jobs, new WorkerProperties(properties.enabled(),
 				properties.concurrency(), properties.pollInterval(), properties.duckdb(),
-				properties.clustering(), properties.shapes(), properties.nulls(), properties.detector(), null,
-				Duration.ofMillis(100)));
+				properties.shapes(), properties.disguisedNulls(), properties.detector(), null,
+				Duration.ofMillis(100), properties.maxRunningPerUser()));
 
 		try (Heartbeat heartbeat = heartbeats.start(claim)) {
 			await().atMost(Duration.ofSeconds(5)).until(() -> heartbeat(jobId).isAfter(claimedAt));

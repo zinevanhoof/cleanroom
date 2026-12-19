@@ -5,69 +5,33 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.zinevanhoof.cleanroom.action.ActionParams;
-import com.zinevanhoof.cleanroom.action.Selection;
-import com.zinevanhoof.cleanroom.action.replace.ReplaceParams;
-import com.zinevanhoof.cleanroom.action.restore.RestoreParams;
-import com.zinevanhoof.cleanroom.action.setnull.SetNullParams;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
+import com.zinevanhoof.cleanroom.action.setvalue.SetValueParams;
+import org.jspecify.annotations.Nullable;
 
-/** What an action does, by its type ({@code "type"}); sent with {@link StartActionRequest}. */
+/**
+ * What a draft does, by its type ({@code "type"}); sent with {@link CreateDraftRequest} and {@link UpdateDraftRequest}.
+ * It may be incomplete while the user builds it; it is checked when the draft is applied.
+ */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
-	@JsonSubTypes.Type(value = ActionParamsRequest.SetNull.class, name = "SET_NULL"),
-	@JsonSubTypes.Type(value = ActionParamsRequest.Replace.class, name = "REPLACE"),
-	@JsonSubTypes.Type(value = ActionParamsRequest.Restore.class, name = "RESTORE")
+	@JsonSubTypes.Type(value = ActionParamsRequest.SetValue.class, name = "SET_VALUE")
 })
 public sealed interface ActionParamsRequest {
 
-	/** The params as the APPLY job reads them. */
+	/** The params as they are stored and as the APPLY job reads them. */
 	ActionParams toParams();
 
-	/** @param columns per column, the values (and whether blanks) it selects */
-	record ValuesSelection(@NotNull List<@NotNull Column> columns) {
-
-		/**
-		 * @param values cells whose trimmed (VARCHAR) or string value is one of these
-		 * @param blanks also VARCHAR cells that are empty after trimming
-		 */
-		public record Column(int position, List<String> values, boolean blanks) {
-		}
-
-		Selection.Values toSelection() {
-			return new Selection.Values(columns.stream()
-				.map(column -> new Selection.Values.ColumnValues(column.position(), column.values(), column.blanks()))
-				.toList());
-		}
-	}
-
-	/** @param selection the cells that become NULL */
-	record SetNull(@NotNull @Valid ValuesSelection selection) implements ActionParamsRequest {
-
-		@Override
-		public SetNullParams toParams() {
-			return new SetNullParams(selection.toSelection());
-		}
-	}
-
 	/**
-	 * @param selection   the cells that get the new value
-	 * @param replacement the new value; cast to the column's type for columns that are not VARCHAR
+	 * @param parts what the cells are; none yet is fine for a draft
+	 * @param newValue what they get; none yet is fine for a draft
 	 */
-	record Replace(@NotNull @Valid ValuesSelection selection, @NotNull String replacement) implements ActionParamsRequest {
+	record SetValue(@Nullable List<ActionPart> parts, @Nullable ActionNewValue newValue) implements ActionParamsRequest {
 
 		@Override
-		public ReplaceParams toParams() {
-			return new ReplaceParams(selection.toSelection(), replacement);
-		}
-	}
-
-	/** @param targetVersion the version whose data becomes the new version */
-	record Restore(int targetVersion) implements ActionParamsRequest {
-
-		@Override
-		public RestoreParams toParams() {
-			return new RestoreParams(targetVersion);
+		public SetValueParams toParams() {
+			return new SetValueParams(parts == null ? List.of()
+					: parts.stream().map(part -> part == null ? null : part.toPart()).toList(),
+					newValue == null ? null : newValue.toNewValue());
 		}
 	}
 

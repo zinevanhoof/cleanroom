@@ -35,7 +35,9 @@ public interface ActionKind<P extends ActionParams> {
 
 	/**
 	 * Writes the change to the lake as one tagged commit ({@link LakeCommits#commit} with the action's id). Only called
-	 * when no commit of this action exists yet, so a retried job never applies twice.
+	 * when no commit of this action on {@code base} exists yet, so a retried job never applies twice. The table's latest
+	 * data may hold leftovers of an apply that failed after its commit: a kind that updates cells undoes them inside its
+	 * commit ({@link com.zinevanhoof.cleanroom.duckdb.LakeLeftovers}); one that rewrites every row replaces them anyway.
 	 */
 	Committed commit(DuckDbSession session, LakeTable table, Action action, DatasetVersion base, P params) throws Exception;
 

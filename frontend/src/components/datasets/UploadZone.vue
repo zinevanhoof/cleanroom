@@ -155,9 +155,9 @@ function onPick(event: Event) {
         <Upload class="text-muted-foreground size-8" />
         <p class="font-medium">
           Drop a file here, or
-          <button type="button" class="text-primary underline underline-offset-4" @click="input?.click()">
+          <Button type="button" variant="link" class="h-auto p-0 text-base underline" @click="input?.click()">
             choose one
-          </button>
+          </Button>
         </p>
         <p class="text-muted-foreground text-sm">
           CSV, TSV, Parquet, JSON or Excel, up to {{ formatBytes(me.limits.maxFileBytes) }}

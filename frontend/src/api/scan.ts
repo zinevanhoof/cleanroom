@@ -3,11 +3,17 @@ import { api } from "@/lib/api"
 
 export type ScanType = "DISGUISED_NULLS"
 
-export type ScanStatus = "SCANNING" | "SCANNED" | "DISCARDED" | "FAILED"
+export type ScanStatus = "DRAFT" | "SCANNING" | "SCANNED" | "DISCARDED" | "FAILED"
 
-/** Starts a scan of the current version. */
-export interface StartScanRequest {
+/** Makes a draft scan; it is queued when it is started. */
+export interface CreateScanRequest {
   type: ScanType
+  /** The positions of the columns to look at; every column when null or empty. */
+  columns?: number[] | null
+}
+
+/** Replaces a draft scan's columns. */
+export interface UpdateScanRequest {
   /** The positions of the columns to look at; every column when null or empty. */
   columns?: number[] | null
 }
@@ -17,8 +23,8 @@ export interface ScanResponse {
   id: string
   type: ScanType
   status: ScanStatus
-  /** The version it looked at. */
-  baseVersion: number
+  /** The version it looks at; null while its job is queued. */
+  baseVersion: number | null
   /** The positions of the columns it looks at; null for every column. */
   scope: number[] | null
   /** What it found, once SCANNED. */
@@ -66,13 +72,28 @@ export declare namespace ScanResponse {
   type Verdict = "NULL" | "VALUE" | "UNKNOWN"
 }
 
-/** Starts a scan; follow the dataset's events until its job is done. */
-export function startScan(id: string, type: ScanType, columns?: number[] | null) {
-  const request: StartScanRequest = { type, columns: columns ?? null }
+/** Makes a draft scan; nothing is queued until it is started. */
+export function createScan(id: string, type: ScanType, columns?: number[] | null) {
+  const request: CreateScanRequest = { type, columns: columns ?? null }
   return api<ScanResponse>(`/api/datasets/${id}/scans`, { json: request })
 }
 
+/** Replaces a draft's columns. */
+export function updateScan(id: string, scanId: string, columns: number[] | null) {
+  const request: UpdateScanRequest = { columns }
+  return api<ScanResponse>(`/api/datasets/${id}/scans/${scanId}`, { method: "PUT", json: request })
+}
+
+/** Queues a draft; it looks at the version that is current when its job starts. Follow the dataset's events until it is done. */
+export const startScan = (id: string, scanId: string) =>
+  api<ScanResponse>(`/api/datasets/${id}/scans/${scanId}/start`, { method: "POST" })
+
 export const getScan = (id: string, scanId: string) => api<ScanResponse>(`/api/datasets/${id}/scans/${scanId}`)
 
+/** Closes the scan's tab: a draft is deleted, a queued or running job is stopped. */
 export const discardScan = (id: string, scanId: string) =>
   api<void>(`/api/datasets/${id}/scans/${scanId}/discard`, { method: "POST" })
+
+/** Undoes closing a scan: a finished one comes back as it was, one closed before it finished is queued again. */
+export const reopenScan = (id: string, scanId: string) =>
+  api<ScanResponse>(`/api/datasets/${id}/scans/${scanId}/reopen`, { method: "POST" })

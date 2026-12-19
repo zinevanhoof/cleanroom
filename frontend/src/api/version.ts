@@ -1,5 +1,5 @@
 // Mirrors backend `api/version`.
-import type { ActionType } from "@/api/action"
+import type { ActionType, ActionNewValue } from "@/api/action"
 import type { ScanType } from "@/api/scan"
 import { api } from "@/lib/api"
 
@@ -15,17 +15,24 @@ export interface ColumnProfileResponse {
   /** VARCHAR only: values that are empty after trimming. */
   blankCount: number
   distinctCount: number
-  /** The most common values. */
-  sampleValues: string[]
-  /** Most common first; at most 20. */
-  shapes: ColumnProfileResponse.Shape[]
-  /** Distinct shapes in total. */
+  /** Distinct shapes in total; they come a page at a time from `getShapes`. */
   shapeCount: number
-  /** Spelling variants of the same value, most common first. */
-  valueClusters: ColumnProfileResponse.ValueCluster[]
 }
 
-export declare namespace ColumnProfileResponse {
+/** A page of one column's value shapes, most common first. */
+export interface ShapesResponse {
+  version: number
+  position: number
+  /** The first shape's rank (0 = the most common). */
+  offset: number
+  /** How many of the column's shapes are stored: all, or the most common 1,000. Pages end there. */
+  stored: number
+  /** Distinct shapes in the column. */
+  shapeCount: number
+  shapes: ShapesResponse.Shape[]
+}
+
+export declare namespace ShapesResponse {
   /** Values that look alike: upper-case letters as A, other letters as a, digits as 9, everything else kept. */
   interface Shape {
     /** E.g. `9999-99-99`. */
@@ -34,20 +41,6 @@ export declare namespace ColumnProfileResponse {
     distinctValues: number
     /** The shape's most common values. */
     examples: string[]
-  }
-
-  /** Spellings of what is probably one value, e.g. Belgium / belgium / Belgie. */
-  interface ValueCluster {
-    canonical: string
-    totalCount: number
-    variants: Variant[]
-  }
-
-  interface Variant {
-    value: string
-    count: number
-    /** Jaro-Winkler similarity (0..1) of this variant's normalized form to the canonical one's. */
-    similarity: number
   }
 }
 
@@ -84,13 +77,17 @@ export declare namespace VersionResponse {
   interface MadeBy {
     id: string
     type: ActionType
+    /** The version it was applied to. */
+    baseVersion: number | null
     cellsChanged: number
-    /** The type of the scan its selection came from, if any. */
-    scan: ScanType | null
-    /** SET_NULL, REPLACE: how many columns it changed. */
+    /** SET_VALUE: how many columns its input touched. */
     columnsChanged: number | null
-    /** REPLACE: the value the cells got. */
-    replacement: string | null
+    /** SET_VALUE: what the cells got. */
+    newValue: ActionNewValue | null
+    /** The types of the scans its input's values came from. */
+    scans: ScanType[]
+    /** Whether part of its input came from the grid or was typed. */
+    fromGrid: boolean
     /** RESTORE: the version whose data it has. */
     restoredFrom: number | null
   }
@@ -99,6 +96,11 @@ export declare namespace VersionResponse {
 /** One version's column profile; the current version without `version`. */
 export function getProfile(id: string, version?: number) {
   return api<ColumnProfileResponse[]>(`/api/datasets/${id}/profile${version === undefined ? "" : `?version=${version}`}`)
+}
+
+/** A page of one column's shapes, most common first. */
+export function getShapes(id: string, version: number, column: number, offset: number, limit: number) {
+  return api<ShapesResponse>(`/api/datasets/${id}/shapes?version=${version}&column=${column}&offset=${offset}&limit=${limit}`)
 }
 
 /** Most rows the API returns per page. */

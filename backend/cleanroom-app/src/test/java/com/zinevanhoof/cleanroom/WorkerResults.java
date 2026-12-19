@@ -12,14 +12,6 @@ public class WorkerResults {
 	public static final String COLUMNS = """
 			[{"position":0,"name":"id","type":"VARCHAR"},{"position":1,"name":"country","type":"VARCHAR"}]""";
 
-	private static final String PROFILES = """
-			[{"position":0,"nullCount":0,"blankCount":0,"distinctCount":2,"sampleValues":["1","2"],
-			  "shapes":[{"shape":"9","count":2,"distinctValues":2,"examples":["1","2"]}],"shapeCount":1,"valueClusters":[]},
-			 {"position":1,"nullCount":0,"blankCount":0,"distinctCount":2,"sampleValues":["Belgium","belgium"],
-			  "shapes":[{"shape":"Aaaaaaa","count":1,"distinctValues":1,"examples":["Belgium"]}],"shapeCount":2,
-			  "valueClusters":[{"canonical":"Belgium","totalCount":2,"variants":[
-			    {"value":"Belgium","count":1,"similarity":1.0},{"value":"belgium","count":1,"similarity":1.0}]}]}]""";
-
 	private final JdbcClient db;
 
 	public WorkerResults(JdbcClient db) {
@@ -42,27 +34,46 @@ public class WorkerResults {
 		db.sql("UPDATE job SET status = 'DONE', progress = 100 WHERE dataset_id = ? AND status <> 'DONE'").param(datasetId).update();
 	}
 
-	/** A version that becomes the current one, with an id (VARCHAR) and a country (VARCHAR, with spelling variants) column. */
+	/** A version that becomes the current one, with an id (VARCHAR) and a country (VARCHAR) column. */
 	public void version(UUID datasetId, int number, long snapshotId, long firstRowId, @Nullable UUID actionId, long rows) {
 		version(datasetId, number, snapshotId, firstRowId, actionId, rows, COLUMNS);
 	}
 
-	/** @param columns the version's columns as JSON, two of them */
+	/**
+	 * @param columns the version's columns as JSON, two of them; the first has shape {@code 9}, the second
+	 *                {@code Aaaaaaa} and {@code aaaaaaa}
+	 */
 	public void version(UUID datasetId, int number, long snapshotId, long firstRowId, @Nullable UUID actionId, long rows,
 			String columns) {
 		UUID id = UUID.randomUUID();
+		UUID first = UUID.randomUUID();
+		UUID second = UUID.randomUUID();
 		db.sql("""
 				INSERT INTO dataset_version (id, dataset_id, number, action_id, snapshot_id, first_row_id, row_count, columns,
-				                             profiles, created_at)
-				VALUES (?, ?, ?, ?, ?, ?, ?, cast(? AS jsonb), cast(? AS jsonb), now())""")
-			.params(id, datasetId, number, actionId, snapshotId, firstRowId, rows, columns, PROFILES).update();
+				                             created_at)
+				VALUES (?, ?, ?, ?, ?, ?, ?, cast(? AS jsonb), now())""")
+			.params(id, datasetId, number, actionId, snapshotId, firstRowId, rows, columns)
+			.update();
+		db.sql("""
+				INSERT INTO column_profile (id, dataset_id, null_count, blank_count, distinct_count, shape_count)
+				VALUES (?, ?, 0, 0, 2, 1), (?, ?, 0, 0, 2, 2)""")
+			.params(first, datasetId, second, datasetId).update();
+		db.sql("INSERT INTO dataset_version_profile (version_id, position, profile_id) VALUES (?, 0, ?), (?, 1, ?)")
+			.params(id, first, id, second).update();
+		db.sql("""
+				INSERT INTO column_shape (profile_id, rank, shape, value_count, distinct_values, examples)
+				VALUES (?, 0, '9', 2, 2, '{1,2}'), (?, 0, 'Aaaaaaa', 1, 1, '{Belgium}'), (?, 1, 'aaaaaaa', 1, 1, '{belgium}')""")
+			.params(first, second, second).update();
 		db.sql("UPDATE dataset SET current_version_id = ? WHERE id = ?").params(id, datasetId).update();
 	}
 
-	/** A finished SCAN job: the dataset's latest job is done and the scan holds its result. */
+	/** A finished SCAN job: its job is done and the scan holds its result, of the dataset's current version. */
 	public void scanned(UUID scanId, String resultJson) {
 		db.sql("UPDATE job SET status = 'DONE', progress = 100 WHERE scan_id = ?").param(scanId).update();
-		db.sql("UPDATE scan SET status = 'SCANNED', result = cast(? AS jsonb) WHERE id = ?")
+		db.sql("""
+				UPDATE scan SET status = 'SCANNED', result = cast(? AS jsonb), base_version = (
+				  SELECT v.number FROM dataset d JOIN dataset_version v ON v.id = d.current_version_id WHERE d.id = scan.dataset_id)
+				WHERE id = ?""")
 			.params(resultJson, scanId).update();
 	}
 

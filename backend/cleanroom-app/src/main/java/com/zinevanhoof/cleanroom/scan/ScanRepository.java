@@ -11,9 +11,9 @@ public interface ScanRepository extends JpaRepository<Scan, UUID> {
 
 	Optional<Scan> findByIdAndDatasetId(UUID id, UUID datasetId);
 
-	List<Scan> findByDatasetIdAndStatus(UUID datasetId, ScanStatus status);
+	List<Scan> findByDatasetId(UUID datasetId);
 
-	/** Newest first. */
-	List<Scan> findByDatasetIdInAndStatusInOrderByCreatedAtDesc(Collection<UUID> datasetIds, Collection<ScanStatus> statuses);
+	/** Oldest first, the order of their tabs. */
+	List<Scan> findByDatasetIdInAndStatusInOrderByCreatedAt(Collection<UUID> datasetIds, Collection<ScanStatus> statuses);
 
 }

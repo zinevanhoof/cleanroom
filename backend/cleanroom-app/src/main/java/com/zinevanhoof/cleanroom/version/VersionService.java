@@ -2,16 +2,22 @@ package com.zinevanhoof.cleanroom.version;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import com.zinevanhoof.cleanroom.api.version.ColumnProfileResponse;
 import com.zinevanhoof.cleanroom.api.version.RowsResponse;
+import com.zinevanhoof.cleanroom.api.version.ShapesResponse;
 import com.zinevanhoof.cleanroom.api.version.VersionResponse;
 import com.zinevanhoof.cleanroom.dataset.Dataset;
 import com.zinevanhoof.cleanroom.dataset.DatasetRepository;
 import com.zinevanhoof.cleanroom.duckdb.LakeColumn;
 import com.zinevanhoof.cleanroom.duckdb.LakeTable;
+import com.zinevanhoof.cleanroom.scan.Scan;
+import com.zinevanhoof.cleanroom.scan.ScanRepository;
+import com.zinevanhoof.cleanroom.scan.ScanType;
 import com.zinevanhoof.cleanroom.storage.LakeReader;
 import com.zinevanhoof.cleanroom.web.ApiException;
 import lombok.RequiredArgsConstructor;
@@ -29,11 +35,18 @@ public class VersionService {
 	/** Most rows one page may have. */
 	static final int MAX_PAGE = 500;
 
+	/** Most shapes one page may have. */
+	static final int MAX_SHAPES_PAGE = 200;
+
 	private final DatasetRepository datasets;
 
 	private final DatasetVersionRepository versions;
 
 	private final LakeReader lake;
+
+	private final ScanRepository scans;
+
+	private final ColumnShapeRepository shapes;
 
 	/** @param version the current version when null */
 	public List<ColumnProfileResponse> profile(UUID ownerId, UUID datasetId, @Nullable Integer version) {
@@ -41,12 +54,32 @@ public class VersionService {
 		return found.getColumns().stream().map(column -> ColumnProfileResponse.from(found, column)).toList();
 	}
 
-	/** Newest first, each with the action that made it. */
+	/**
+	 * @param version  the current version when null
+	 * @param position the column's position
+	 * @param limit    at most {@value #MAX_SHAPES_PAGE}
+	 */
+	public ShapesResponse shapes(UUID ownerId, UUID datasetId, @Nullable Integer version, int position, int offset,
+			int limit) {
+		if (offset < 0 || limit < 1)
+			throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "offset must be at least 0 and limit at least 1");
+		DatasetVersion found = version(owned(ownerId, datasetId), version);
+		if (position < 0 || position >= found.getColumns().size())
+			throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request",
+					"Version %d has no column at position %d".formatted(found.getNumber(), position));
+		ColumnProfile profile = found.getProfiles().get(position);
+		return ShapesResponse.from(found.getNumber(), position, offset, shapes.countByIdProfileId(profile.getId()),
+				profile.getShapeCount(), shapes.page(profile.getId(), offset, Math.min(limit, MAX_SHAPES_PAGE)));
+	}
+
+	/** Newest first, each with the action that made it and the types of the scans its input came from. */
 	public List<VersionResponse> versions(UUID ownerId, UUID datasetId) {
 		Dataset dataset = owned(ownerId, datasetId);
 		DatasetVersion current = dataset.getCurrentVersion();
+		Map<UUID, ScanType> scanTypes = scans.findByDatasetId(datasetId).stream()
+			.collect(Collectors.toMap(Scan::getId, Scan::getType));
 		return versions.findByDatasetIdOrderByNumberDesc(datasetId).stream()
-			.map(version -> VersionResponse.from(version, current))
+			.map(version -> VersionResponse.from(version, current, scanTypes))
 			.toList();
 	}
 

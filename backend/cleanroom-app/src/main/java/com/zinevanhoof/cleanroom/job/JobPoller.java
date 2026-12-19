@@ -3,7 +3,7 @@ package com.zinevanhoof.cleanroom.job;
 import java.util.Optional;
 
 import com.zinevanhoof.cleanroom.config.WorkerProperties;
-import com.zinevanhoof.cleanroom.job.JobStore.Claim;
+import com.zinevanhoof.cleanroom.job.JobClaims.Claim;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.context.SmartLifecycle;
@@ -12,7 +12,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
  * The worker: {@code cleanroom.worker.concurrency} threads that each claim the oldest QUEUED job
- * ({@link JobStore#claimNext}, safe across threads and processes thanks to SKIP LOCKED), run it, and look again. When
+ * ({@link JobClaims#claimNext}, safe across threads and processes thanks to SKIP LOCKED), run it, and look again. When
  * there is nothing to do a thread waits up to {@code cleanroom.worker.poll-interval}, or until this process queues a job
  * ({@link JobQueued}, after its transaction commits). Jobs queued by another process are found at the next poll.
  * <p>
@@ -25,7 +25,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @ConditionalOnBooleanProperty(name = "cleanroom.worker.enabled", matchIfMissing = true)
 class JobPoller implements SmartLifecycle {
 
-	private final JobStore jobs;
+	private final JobClaims jobs;
 
 	private final JobRunner runner;
 
@@ -38,7 +38,7 @@ class JobPoller implements SmartLifecycle {
 
 	private volatile boolean running;
 
-	JobPoller(JobStore jobs, JobRunner runner, WorkerProperties properties) {
+	JobPoller(JobClaims jobs, JobRunner runner, WorkerProperties properties) {
 		this.jobs = jobs;
 		this.runner = runner;
 		this.properties = properties;

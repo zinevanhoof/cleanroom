@@ -1,7 +1,7 @@
 """Export the research corpus's placeholder spellings as the worker's list of known markers
 (backend/cleanroom-app/src/main/resources/placeholder-markers.txt, one spelling per line).
 
-The worker compares values on a key (DuckDB macro marker_key in NullCandidateFinder): for a value with a letter,
+The worker compares values on a key (DuckDB macro marker_key in DisguisedNullsCandidateFinder): for a value with a letter,
 lower-case without accents and without anything but letters and digits ("N.v.t." and "nvt" share the key "nvt"); a
 value without letters is compared lower-cased as it is ("-1" must not become "1"). This script writes one spelling per
 key (the shortest, then alphabetical) and leaves out keys the worker would drop anyway: shorter than 3 characters,

@@ -35,7 +35,8 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Create → presigned PUT to Garage → confirm, with real Kratos sessions and the SPA CSRF flow. */
-@SpringBootTest
+// One queued job per user, so the limit is reached by a single upload.
+@SpringBootTest(properties = "cleanroom.limits.max-queued-jobs=1")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class DatasetUploadTests {
@@ -127,7 +128,7 @@ class DatasetUploadTests {
 
 		assertThat(user.post("/api/datasets", Map.of("name", "second.csv", "sizeBytes", CSV.length)))
 			.hasStatus(HttpStatus.CONFLICT)
-			.bodyJson().hasPathSatisfying("$.error", error -> error.assertThat().isEqualTo("too_many_active_jobs"));
+			.bodyJson().hasPathSatisfying("$.error", error -> error.assertThat().isEqualTo("too_many_queued_jobs"));
 	}
 
 	@Test
@@ -157,18 +158,19 @@ class DatasetUploadTests {
 	}
 
 	@Test
-	void secondActiveJobForADatasetIsRejectedByTheDatabase() throws Exception {
+	void secondRunningJobForADatasetIsRejectedByTheDatabase() throws Exception {
 		Browser user = browser();
 		UUID datasetId = user.uploadAndConfirm("customers.csv", CSV);
+		db.sql("UPDATE job SET status = 'RUNNING' WHERE dataset_id = ?").param(datasetId).update();
 
-		// Bypasses the Java checks: the partial unique index alone must refuse a second active job.
+		// Bypasses the claim's checks: the partial unique index alone must refuse a second running job.
 		assertThatThrownBy(() -> db.sql("""
 				INSERT INTO job (id, dataset_id, owner_id, type, status, created_at)
-				VALUES (?, ?, ?, 'PROFILE', 'QUEUED', now())""")
+				VALUES (?, ?, ?, 'PROFILE', 'RUNNING', now())""")
 			.params(UUID.randomUUID(), datasetId, user.session.identityId())
 			.update())
 			.isInstanceOf(DataIntegrityViolationException.class)
-			.hasMessageContaining("job_one_active_per_dataset");
+			.hasMessageContaining("job_one_running_per_dataset");
 	}
 
 	/** Runs both requests at the same moment on two threads and returns their HTTP statuses. */

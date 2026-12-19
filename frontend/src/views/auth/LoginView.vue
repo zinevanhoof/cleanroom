@@ -7,6 +7,11 @@ import { csrfToken, kratos } from "@/lib/kratos"
 
 const router = useRouter()
 
+// The dev user that infra's kratos-seed creates (infra/kratos/seed-identity.json). Only in dev builds.
+const devUser = import.meta.env.DEV
+  ? { identifier: "dev@cleanroom.dev", password: "cleanroom-dev" }
+  : undefined
+
 const { flow, loading, error, submit } = useKratosFlow({
   create: () => kratos.createBrowserLoginFlow(),
   get: id => kratos.getLoginFlow({ id }),
@@ -29,6 +34,6 @@ async function onSubmit(values: { identifier: string, password: string }) {
 
 <template>
   <AuthLayout>
-    <LoginForm v-if="flow" :flow="flow" :loading="loading" :error="error" @submit="onSubmit" />
+    <LoginForm v-if="flow" :flow="flow" :loading="loading" :error="error" :defaults="devUser" @submit="onSubmit" />
   </AuthLayout>
 </template>

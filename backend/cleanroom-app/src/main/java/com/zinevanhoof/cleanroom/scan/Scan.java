@@ -20,9 +20,11 @@ import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A look at one version of a dataset ({@code baseVersion}): its SCAN job reads the data and stores what it found
- * ({@link ScanResult}). It never changes the data; an action can use what it found. What it looks for depends on its
- * type ({@link ScanKind}).
+ * A look at one version of a dataset ({@code baseVersion}, the current version when its SCAN job starts): the job
+ * reads the data and stores what it found ({@link ScanResult}). It never changes the data; an action can use what it
+ * found while that version is current. What it looks for depends on its type ({@link ScanKind}). A dataset can have any
+ * number of open scans, each shown in its own tab until the user closes it ({@link #discard}). A scan starts as a draft,
+ * whose columns the user chooses in its tab ({@link #rescope}), and is queued when the user starts it ({@link #start}).
  */
 @Entity
 @Getter
@@ -40,7 +42,8 @@ public class Scan {
 	@Enumerated(EnumType.STRING)
 	private ScanStatus status;
 
-	private int baseVersion;
+	/** The version it looks at; null while its job is queued. */
+	private @Nullable Integer baseVersion;
 
 	/** The positions of the columns it looks at; null for every column. */
 	@JdbcTypeCode(SqlTypes.JSON)
@@ -62,19 +65,32 @@ public class Scan {
 	private Instant updatedAt;
 
 	/**
-	 * A new scan of the dataset's current version, about to be queued.
+	 * A new draft: nothing is queued until the user starts it.
 	 *
 	 * @param scope the positions of the columns to look at; null for every column
 	 */
-	static Scan start(Dataset dataset, ScanType type, @Nullable List<Integer> scope) {
+	static Scan draft(Dataset dataset, ScanType type, @Nullable List<Integer> scope) {
 		Scan scan = new Scan();
 		scan.id = UUID.randomUUID();
 		scan.datasetId = dataset.getId();
 		scan.type = type;
-		scan.status = ScanStatus.SCANNING;
-		scan.baseVersion = dataset.requireCurrentVersion().getNumber();
+		scan.status = ScanStatus.DRAFT;
 		scan.scope = scope;
 		return scan;
+	}
+
+	public boolean isDraft() {
+		return status == ScanStatus.DRAFT;
+	}
+
+	/** The user chose other columns in its draft. */
+	void rescope(@Nullable List<Integer> scope) {
+		this.scope = scope;
+	}
+
+	/** The user started it: its job is about to be queued, and it looks at the version current when the job starts. */
+	void start() {
+		this.status = ScanStatus.SCANNING;
 	}
 
 	/** Whether it looked at the column at this position. */
@@ -82,17 +98,55 @@ public class Scan {
 		return scope == null || scope.contains(position);
 	}
 
+	/** Its job started on this version. */
+	void looksAt(int version) {
+		this.baseVersion = version;
+	}
+
+	/** Whether it can be used on this version: it is SCANNED and looked at it. */
+	public boolean isUsableOn(int version) {
+		return status == ScanStatus.SCANNED && baseVersion != null && baseVersion == version;
+	}
+
+	/** Stores what its job found, unless the user closed it meanwhile. */
 	void scanned(ScanResult result) {
+		if (status != ScanStatus.SCANNING)
+			return;
 		this.result = result;
 		this.status = ScanStatus.SCANNED;
 	}
 
+	/** The user closed its tab. */
 	void discard() {
 		this.status = ScanStatus.DISCARDED;
 	}
 
+	/**
+	 * The user undid closing its tab: a scan that had finished is as it was (SCANNED or FAILED); one closed while it
+	 * was queued or running is SCANNING again and needs a new job, which looks at the version current when it starts.
+	 *
+	 * @return whether it needs a new job
+	 */
+	boolean reopen() {
+		if (status != ScanStatus.DISCARDED)
+			return false;
+		if (result != null) {
+			status = ScanStatus.SCANNED;
+			return false;
+		}
+		if (message != null) {
+			status = ScanStatus.FAILED;
+			return false;
+		}
+		status = ScanStatus.SCANNING;
+		baseVersion = null;
+		return true;
+	}
+
 	/** Its job failed (or its worker stopped responding); nothing else is affected. */
 	public void failed(String message) {
+		if (status != ScanStatus.SCANNING)
+			return;
 		this.status = ScanStatus.FAILED;
 		this.message = message;
 	}

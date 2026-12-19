@@ -4,9 +4,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Function;
+
 import java.util.stream.Collectors;
 
+import com.zinevanhoof.cleanroom.action.Action;
+import com.zinevanhoof.cleanroom.action.ActionRepository;
+import com.zinevanhoof.cleanroom.action.ActionStatus;
+import com.zinevanhoof.cleanroom.action.ActionType;
 import com.zinevanhoof.cleanroom.api.dataset.DatasetResponse;
 import com.zinevanhoof.cleanroom.api.dataset.DatasetUploadResponse;
 import com.zinevanhoof.cleanroom.config.LimitsProperties;
@@ -30,7 +34,7 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.PresignedPutObjectRequest;
 
 /**
- * Uploading datasets, and reading them: the list and one dataset with its latest job and open scan. Every lookup is
+ * Uploading datasets, and reading them: the list and one dataset with its jobs, open scans and drafts. Every lookup is
  * scoped to the owner; other users' datasets are "not found". Versions are read through {@code version/VersionService}.
  */
 @Service
@@ -46,6 +50,8 @@ public class DatasetService {
 
 	private final ScanRepository scans;
 
+	private final ActionRepository actions;
+
 	private final JobScheduler scheduler;
 
 	private final S3Client s3;
@@ -59,16 +65,30 @@ public class DatasetService {
 	public List<DatasetResponse> list(UUID ownerId) {
 		List<Dataset> owned = datasets.findByOwnerIdOrderByCreatedAtDesc(ownerId);
 		List<UUID> ids = owned.stream().map(Dataset::getId).toList();
-		Map<UUID, Job> latestJobs = latestJobs(ids);
-		Map<UUID, Scan> openScans = openScans(ids);
-		return owned.stream()
-			.map(dataset -> DatasetResponse.from(dataset, latestJobs.get(dataset.getId()), openScans.get(dataset.getId())))
-			.toList();
+		return responses(owned);
 	}
 
 	public DatasetResponse get(UUID ownerId, UUID datasetId) {
-		Dataset dataset = owned(ownerId, datasetId);
-		return DatasetResponse.from(dataset, latestJobs(List.of(datasetId)).get(datasetId), openScans(List.of(datasetId)).get(datasetId));
+		return responses(List.of(owned(ownerId, datasetId))).getFirst();
+	}
+
+	/** The datasets with their jobs, open scans and drafts, each read for all of them at once. */
+	private List<DatasetResponse> responses(List<Dataset> owned) {
+		List<UUID> ids = owned.stream().map(Dataset::getId).toList();
+		if (ids.isEmpty())
+			return List.of();
+		Map<UUID, List<Job>> jobsById = jobs.findByDatasetIds(ids).stream()
+			.collect(Collectors.groupingBy(job -> job.getDataset().getId()));
+		Map<UUID, List<Scan>> scansById = scans.findByDatasetIdInAndStatusInOrderByCreatedAt(ids, ScanStatus.OPEN).stream()
+			.collect(Collectors.groupingBy(Scan::getDatasetId));
+		Map<UUID, List<Action>> draftsById = actions.findByDatasetIdInAndStatusInOrderByCreatedAt(ids,
+				List.of(ActionStatus.DRAFT, ActionStatus.APPLYING)).stream()
+			.filter(action -> action.getType() == ActionType.SET_VALUE)
+			.collect(Collectors.groupingBy(Action::getDatasetId));
+		return owned.stream()
+			.map(dataset -> DatasetResponse.from(dataset, jobsById.getOrDefault(dataset.getId(), List.of()),
+					scansById.getOrDefault(dataset.getId(), List.of()), draftsById.getOrDefault(dataset.getId(), List.of())))
+			.toList();
 	}
 
 	/** Registers a dataset and returns a presigned PUT for its file. The signature covers the exact size. */
@@ -76,7 +96,7 @@ public class DatasetService {
 	public DatasetUploadResponse create(UUID ownerId, String name, long sizeBytes, String contentType) {
 		String format = fileFormat(name);
 		checkSize(sizeBytes);
-		scheduler.checkActiveJobs(ownerId);
+		scheduler.checkQueuedJobs(ownerId);
 
 		String type = contentType == null || contentType.isBlank() ? DEFAULT_CONTENT_TYPE : contentType;
 		Dataset dataset = datasets.save(Dataset.awaitingUpload(ownerId, name, format, type, sizeBytes));
@@ -148,22 +168,6 @@ public class DatasetService {
 
 	private Dataset owned(UUID ownerId, UUID datasetId) {
 		return datasets.findByIdAndOwnerId(datasetId, ownerId).orElseThrow(ApiException::notFound);
-	}
-
-	private Map<UUID, Job> latestJobs(List<UUID> datasetIds) {
-		if (datasetIds.isEmpty())
-			return Map.of();
-		// Ordered by creation, so the last job per dataset wins.
-		return jobs.findByDatasetIds(datasetIds).stream()
-			.collect(Collectors.toMap(job -> job.getDataset().getId(), Function.identity(), (older, newer) -> newer));
-	}
-
-	private Map<UUID, Scan> openScans(List<UUID> datasetIds) {
-		if (datasetIds.isEmpty())
-			return Map.of();
-		// Newest first, so the first one per dataset wins.
-		return scans.findByDatasetIdInAndStatusInOrderByCreatedAtDesc(datasetIds, ScanStatus.OPEN).stream()
-			.collect(Collectors.toMap(Scan::getDatasetId, Function.identity(), (newer, older) -> newer));
 	}
 
 }

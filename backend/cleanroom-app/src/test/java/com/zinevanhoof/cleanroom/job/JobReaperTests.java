@@ -122,6 +122,19 @@ class JobReaperTests {
 			.containsEntry("status", "FAILED").containsEntry("message", JobReaper.STALE_MESSAGE);
 	}
 
+	@Test
+	void staleSetValueJobOutOfAttemptsMakesItsActionADraftAgain() {
+		Running job = runningApplyJob(3, "SET_VALUE", """
+				{"type":"SET_VALUE","parts":[],"newValue":{"kind":"NULL"}}""");
+
+		reaper.reap();
+
+		assertThat(job(job)).containsEntry("status", "FAILED");
+		assertThat(db.sql("SELECT * FROM action WHERE id = ?").param(job.actionId()).query().singleRow())
+			.containsEntry("status", "DRAFT").containsEntry("base_version", null)
+			.containsEntry("message", JobReaper.STALE_MESSAGE);
+	}
+
 	/**
 	 * @param scanId   the scan of a SCAN job
 	 * @param actionId the action of an APPLY job
@@ -148,13 +161,17 @@ class JobReaperTests {
 
 	/** A viewable dataset whose action's APPLY job a worker claimed and then went silent on, 5 minutes ago. */
 	private Running runningApplyJob(int attempts) {
+		return runningApplyJob(attempts, "RESTORE", "{\"type\":\"RESTORE\",\"targetVersion\":1}");
+	}
+
+	private Running runningApplyJob(int attempts, String type, String params) {
 		UUID owner = UUID.randomUUID();
 		UUID datasetId = viewableDataset(owner);
 		UUID actionId = UUID.randomUUID();
 		db.sql("""
 				INSERT INTO action (id, dataset_id, type, status, base_version, params, created_at, updated_at)
-				VALUES (?, ?, 'RESTORE', 'APPLYING', 2, '{"type":"RESTORE","targetVersion":1}', now(), now())""")
-			.params(actionId, datasetId)
+				VALUES (?, ?, ?, 'APPLYING', 2, cast(? AS jsonb), now(), now())""")
+			.params(actionId, datasetId, type, params)
 			.update();
 		return new Running(datasetId, staleJob(datasetId, owner, attempts, "APPLY", actionId, null), null, actionId);
 	}

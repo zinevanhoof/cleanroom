@@ -1,95 +1,50 @@
 <script setup lang="ts">
-import type { ActionParamsRequest, ActionResponse } from "@/api/action"
+import type { ActionPart, ActionResponse, ActionNewValue } from "@/api/action"
 import type { DatasetResponse } from "@/api/dataset"
-import type { ScanResponse, ScanType } from "@/api/scan"
+import type { ScanType } from "@/api/scan"
 import type { ColumnProfileResponse, VersionResponse } from "@/api/version"
-import type { CellHighlight } from "@/lib/cells"
-import type { Component } from "vue"
-import { ArrowLeft, Check, CircleAlert, Columns3, History, LoaderCircle, PanelRightClose, PanelRightOpen, ScanSearch, Sparkles } from "@lucide/vue"
-import { computed, onBeforeUnmount, ref, watch } from "vue"
-import { RouterLink } from "vue-router"
+import type { ShownCells, Workspace } from "@/composables/useWorkspace"
+import { ArrowLeft, Check, CircleAlert, LoaderCircle } from "@lucide/vue"
+import { computed, onBeforeUnmount, provide, ref, shallowRef, watch } from "vue"
+import { RouterLink, useRoute, useRouter } from "vue-router"
 import { toast } from "vue-sonner"
-import { getAction, restoreVersion, startAction } from "@/api/action"
+import { applyAction, createDraft, deleteDraft, getAction, restoreVersion } from "@/api/action"
 import { datasetEventsUrl, getDataset } from "@/api/dataset"
-import { discardScan, getScan, startScan } from "@/api/scan"
+import { createScan, discardScan, reopenScan, startScan } from "@/api/scan"
 import { getProfile, getVersions } from "@/api/version"
-import CellBar from "@/components/datasets/CellBar.vue"
-import ColumnPanel from "@/components/datasets/ColumnPanel.vue"
-import DataGrid from "@/components/datasets/DataGrid.vue"
-import DisguisedNullsPanel from "@/components/datasets/DisguisedNullsPanel.vue"
+import JobQueueStatus from "@/components/datasets/JobQueueStatus.vue"
 import PhaseBadge from "@/components/datasets/PhaseBadge.vue"
-import VersionHistory from "@/components/datasets/VersionHistory.vue"
+import WorkspaceTabs from "@/components/datasets/WorkspaceTabs.vue"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import { useAppHeader } from "@/composables/useAppHeader"
+import { draftNames, WORKSPACE } from "@/composables/useWorkspace"
 import { ApiError } from "@/lib/api"
 import { formatBytes } from "@/lib/format"
+import { SCAN_NAMES } from "@/lib/parts"
 import { describeVersion } from "@/lib/versions"
 
+/**
+ * One dataset: its upload's progress, then the workspace. The workspace is browser-like tabs: the data (always there)
+ * and every open scan and draft action, each a child route. Its open scans and drafts are stored on the server, so the
+ * tabs come back after a reload. This shell follows the dataset's events and tells the user when a job ends.
+ */
 const props = defineProps<{ id: string }>()
+
+const route = useRoute()
+const router = useRouter()
 
 const dataset = ref<DatasetResponse>()
 const error = ref<string>()
-/** The profile of the version shown in the grid. */
-const profile = ref<ColumnProfileResponse[]>()
+const profile = ref<ColumnProfileResponse[]>([])
 const versions = ref<VersionResponse[]>([])
-/** The version shown in the grid; the current one unless the user picked an older one. */
-const viewing = ref<number>()
-/**
- * The panel that shows each scan type's result. It lets the user pick from it, emits an action's params for what they
- * picked (started with the scan's id), and may emit the cells those would change.
- */
-const scanPanels: Record<ScanType, Component> = { DISGUISED_NULLS: DisguisedNullsPanel }
-/** The open scan: running, or its result under review. */
-const scan = ref<ScanResponse>()
-/** The cells its panel says the picked values select. */
-const scanHighlight = ref<CellHighlight>()
-/** An action started from the scan's panel whose APPLY job has not ended yet. */
-const applying = ref<ActionResponse>()
-/** Why the last action from the scan's panel could not start or failed. */
-const actionError = ref<string>()
-const submitting = ref(false)
-const tab = ref<"column" | "scan" | "history">("column")
-
-// The side panel can be hidden for a full-width grid; the choice is remembered in this browser.
-const PANEL_KEY = "cleanroom.dataset.panel"
-function storedPanel(): boolean {
-  try {
-    return localStorage.getItem(PANEL_KEY) !== "hidden"
-  }
-  catch {
-    return true
-  }
-}
-const panelOpen = ref(storedPanel())
-watch(panelOpen, (open) => {
-  try {
-    localStorage.setItem(PANEL_KEY, open ? "shown" : "hidden")
-  }
-  catch {
-    // Storage may be unavailable (private window); the panel still toggles.
-  }
-})
-
-/** Shows the panel on a tab, e.g. when a scan starts. */
-function showPanel(on: typeof tab.value) {
-  tab.value = on
-  panelOpen.value = true
-}
-const selectedColumn = ref<number | null>(null)
-const selectedCell = ref<{ row: number, column: number, value: string | null } | null>(null)
-
-let events: EventSource | undefined
-/** A job was started (or was running when the page opened) and its end has not been handled yet. */
-let pendingJob = false
+/** The workspace is ready to show: the current version's profile and the history are loaded. */
+const opened = ref(false)
+const addingTo = ref<string | null>(null)
+const shown = shallowRef<ShownCells | null>(null)
+const pendingParts = ref(new Map<string, ActionPart[]>())
 
 const viewable = computed(() => dataset.value?.phase === "READY" || dataset.value?.phase === "WORKING")
-const working = computed(() => dataset.value?.phase === "WORKING")
-const currentVersion = computed(() => dataset.value?.currentVersion ?? undefined)
-const viewingCurrent = computed(() => viewing.value === currentVersion.value)
-const column = computed(() => profile.value?.find(c => c.position === selectedColumn.value))
-const cellColumn = computed(() => selectedCell.value ? profile.value?.[selectedCell.value.column] : undefined)
 
 // Upload progress, until the file is in the lake.
 const steps: { phase: DatasetResponse.Phase, label: string }[] = [
@@ -100,48 +55,103 @@ const steps: { phase: DatasetResponse.Phase, label: string }[] = [
 ]
 const step = computed(() => steps.findIndex(s => s.phase === dataset.value?.phase))
 
+let events: EventSource | undefined
+
 function close() {
   events?.close()
   events = undefined
 }
 
-/** Follows the dataset's status until no job is running. */
+/** Follows the dataset's status until no job is queued or running; the stream ends there. */
 function follow() {
-  close()
+  if (events)
+    return
   events = new EventSource(datasetEventsUrl(props.id))
   events.addEventListener("status", (event) => {
     onStatus(JSON.parse((event as MessageEvent<string>).data) as DatasetResponse).catch((e) => {
       error.value = (e as Error).message
     })
   })
+  // The server ends the stream when nothing is queued; the browser would reconnect, so it is closed here instead.
+  events.onerror = () => close()
 }
 
 async function onStatus(next: DatasetResponse) {
-  const wasViewable = viewable.value
+  const previous = dataset.value
   dataset.value = next
   if (next.phase === "READY" || next.phase === "FAILED")
     close()
-  if (!wasViewable && (next.phase === "READY" || next.phase === "WORKING")) {
-    await openWorkspace()
+  if (!opened.value) {
+    if (viewable.value)
+      await openWorkspace()
     return
   }
-  if (pendingJob && (next.phase === "READY" || next.phase === "FAILED")) {
-    pendingJob = false
-    await jobFinished()
+  if (previous)
+    await announce(previous, next)
+}
+
+/** Tells the user what the jobs that ended between two states did, and keeps the versions up to date. */
+async function announce(previous: DatasetResponse, next: DatasetResponse) {
+  if (previous.currentVersion !== next.currentVersion) {
+    const [columns, history] = await Promise.all([getProfile(props.id), getVersions(props.id)])
+    profile.value = columns
+    versions.value = history
+    const made = history.find(version => version.version === next.currentVersion)
+    if (made?.action) {
+      const base = made.action.baseVersion
+      toast.success(`Version ${made.version} created`, {
+        description: describeVersion(made),
+        action: base === null ? undefined : { label: "Undo", onClick: () => void restore(base) },
+        duration: 10000,
+      })
+    }
+  }
+  // Drafts that were being applied: closed when applied, or back to a draft when the apply failed.
+  for (const draft of previous.drafts) {
+    if (draft.status !== "APPLYING")
+      continue
+    const now = next.drafts.find(d => d.id === draft.id)
+    if (!now && route.params.actionId === draft.id)
+      await router.replace({ name: "dataset", params: { id: props.id } })
+    if (now?.status === "DRAFT") {
+      const failed = await getAction(props.id, draft.id)
+      toast.error("Set value(s) could not be applied", {
+        description: failed.message ?? undefined,
+        action: route.params.actionId === draft.id ? undefined : { label: "Open", onClick: () => void openDraft(draft.id) },
+      })
+    }
+  }
+  // Restores, which have no tab.
+  const draftIds = new Set(previous.drafts.map(draft => draft.id))
+  for (const job of previous.jobs) {
+    if (job.type !== "APPLY" || !job.actionId || draftIds.has(job.actionId) || next.jobs.some(j => j.id === job.id))
+      continue
+    const action = await getAction(props.id, job.actionId)
+    if (action.status === "FAILED")
+      toast.error("Restoring failed", { description: action.message ?? undefined })
+  }
+  // Scans that ended while their tab was not shown.
+  for (const scan of previous.openScans) {
+    const now = next.openScans.find(s => s.id === scan.id)
+    if (scan.status !== "SCANNING" || !now || now.status === "SCANNING" || route.params.scanId === scan.id)
+      continue
+    const name = `${SCAN_NAMES[scan.type]} scan`
+    const open = { label: "Open", onClick: () => void openScan(scan.id) }
+    if (now.status === "SCANNED")
+      toast.success(`${name} finished`, { action: open })
+    else if (now.status === "FAILED")
+      toast.error(`${name} failed`, { action: open })
   }
 }
 
 async function load(id: string) {
   close()
-  pendingJob = false
+  opened.value = false
   dataset.value = undefined
-  profile.value = undefined
-  scan.value = undefined
-  applying.value = undefined
-  versions.value = []
   error.value = undefined
-  selectedColumn.value = null
-  selectedCell.value = null
+  addingTo.value = null
+  shown.value = null
+  pendingParts.value = new Map()
   try {
     dataset.value = await getDataset(id)
   }
@@ -151,193 +161,194 @@ async function load(id: string) {
   }
   if (viewable.value)
     await openWorkspace()
-  if (dataset.value.phase === "WORKING")
-    pendingJob = true
   if (dataset.value.phase !== "READY" && dataset.value.phase !== "FAILED")
     follow()
 }
 
 async function openWorkspace() {
-  const current = dataset.value!
-  viewing.value = current.currentVersion!
-  const [columns, history] = await Promise.all([getProfile(current.id), getVersions(current.id)])
+  const [columns, history] = await Promise.all([getProfile(props.id), getVersions(props.id)])
   profile.value = columns
   versions.value = history
-  if (selectedColumn.value === null && columns.length)
-    selectedColumn.value = columns[0]!.position
-  if (current.openScan) {
-    scan.value = await getScan(current.id, current.openScan.id)
-    tab.value = "scan"
-  }
-  if (current.phase === "WORKING" && current.job?.type === "APPLY" && current.job.actionId) {
-    const running = await getAction(current.id, current.job.actionId)
-    applying.value = running.scanId && running.scanId === scan.value?.id ? running : undefined
-  }
+  opened.value = true
 }
 
-/** A job of ours ended: show the scan's result, or the action's outcome and the new version. */
-async function jobFinished() {
-  const current = dataset.value!
-  const job = current.job
-  if (job?.type === "SCAN" && job.scanId) {
-    const finished = await getScan(current.id, job.scanId)
-    if (scan.value?.id === finished.id)
-      scan.value = finished
-    else if (finished.status === "FAILED")
-      toast.error("The scan failed", { description: finished.message ?? undefined })
-    return
-  }
-  applying.value = undefined
-  const finished = job?.type === "APPLY" && job.actionId ? await getAction(current.id, job.actionId) : undefined
-  versions.value = await getVersions(current.id)
-  if (finished?.status === "APPLIED") {
-    viewing.value = current.currentVersion!
-    profile.value = await getProfile(current.id)
-    selectedCell.value = null
-    const params = finished.params
-    const cells = `${(finished.cellsChanged ?? 0).toLocaleString()} ${finished.cellsChanged === 1 ? "cell" : "cells"}`
-    if (params.type === "RESTORE")
-      toast.success(`Version ${params.targetVersion} restored as version ${finished.resultVersion}`)
-    else if (params.type === "REPLACE")
-      toast.success(`Version ${finished.resultVersion} created`, { description: `${cells} replaced with "${params.replacement}"` })
-    else
-      toast.success(`Version ${finished.resultVersion} created`, { description: `${cells} set to empty` })
-  }
-  else if (finished?.status === "FAILED") {
-    // An action from the open scan shows its failure in the scan's panel.
-    if (finished.scanId && finished.scanId === scan.value?.id)
-      actionError.value = finished.message ?? "The action failed"
-    else
-      toast.error(finished.type === "RESTORE" ? "Restoring failed" : "The action failed", { description: finished.message ?? undefined })
-  }
+async function refresh() {
+  const next = await getDataset(props.id)
+  const previous = dataset.value
+  dataset.value = next
+  if (previous && opened.value)
+    await announce(previous, next)
+  if (next.phase !== "READY" && next.phase !== "FAILED")
+    follow()
 }
 
-async function showVersion(version: number) {
-  viewing.value = version
-  selectedCell.value = null
-  profile.value = await getProfile(props.id, version)
+/** Runs a request that queues or changes something, then reads the dataset again; failures become a toast. */
+async function attempt(title: string, request: () => Promise<unknown>): Promise<boolean> {
+  try {
+    await request()
+  }
+  catch (e) {
+    toast.error(title, { description: (e as Error).message })
+    return false
+  }
+  await refresh()
+  return true
+}
+
+const openData = async () => {
+  await router.push({ name: "dataset", params: { id: props.id } })
+}
+const openScan = async (scanId: string) => {
+  await router.push({ name: "dataset-scan", params: { id: props.id, scanId } })
+}
+const openDraft = async (actionId: string) => {
+  await router.push({ name: "dataset-action", params: { id: props.id, actionId } })
+}
+
+async function newScan(type: ScanType, columns?: number[] | null, start = false) {
+  let scanId: string | undefined
+  if (await attempt(start ? "Could not start the scan" : "Could not open the scan", async () => {
+    scanId = (await createScan(props.id, type, columns)).id
+    if (start)
+      await startScan(props.id, scanId)
+  }))
+    await openScan(scanId!)
+}
+
+async function newDraft(parts: ActionPart[] = [], value: ActionNewValue | null = null, focusValue = false) {
+  let actionId: string | undefined
+  if (await attempt("Could not open Set value(s)", async () => {
+    actionId = (await createDraft(props.id, parts, value)).id
+  }))
+    await router.push({ name: "dataset-action", params: { id: props.id, actionId: actionId! }, query: focusValue ? { focus: "value" } : {} })
+}
+
+async function addToDraft(actionId: string, parts: ActionPart[]) {
+  const pending = new Map(pendingParts.value)
+  pending.set(actionId, [...(pending.get(actionId) ?? []), ...parts])
+  pendingParts.value = pending
+  addingTo.value = null
+  await openDraft(actionId)
+}
+
+/** Leaves a tab that is about to close for the Data tab. */
+async function leave(param: "scanId" | "actionId", id: string) {
+  if (route.params[param] === id)
+    await openData()
 }
 
 /**
- * Starts a scan of the current version; its panel opens to show the result. The scan under review is discarded.
- *
- * @param columns the positions of the columns to look at; every column when left out
+ * Closes a scan's tab (deleting a draft, stopping a job), with Undo: a draft comes back as a new one with the same
+ * columns, a finished scan as it was, others are queued again.
  */
-async function runScan(type: ScanType, columns?: number[]) {
-  actionError.value = undefined
-  if (!viewingCurrent.value && currentVersion.value)
-    await showVersion(currentVersion.value)
-  try {
-    scan.value = await startScan(props.id, type, columns)
-    scanHighlight.value = undefined
-    showPanel("scan")
-    pendingJob = true
-    follow()
+async function closeScan(scanId: string) {
+  const scan = dataset.value?.openScans.find(s => s.id === scanId)
+  await leave("scanId", scanId)
+  if (!await attempt("Could not close the scan", () => discardScan(props.id, scanId)) || !scan)
+    return
+  if (scan.status === "DRAFT") {
+    toast(`${SCAN_NAMES[scan.type]} scan closed`, {
+      action: { label: "Undo", onClick: () => void newScan(scan.type, scan.scope) },
+    })
+    return
   }
-  catch (e) {
-    toast.error("Could not start the scan", { description: (e as Error).message })
-  }
+  const finished = scan.status === "SCANNED" || scan.status === "FAILED"
+  toast(`${SCAN_NAMES[scan.type]} scan closed`, {
+    description: finished ? undefined : "It was stopped. Undo queues it again.",
+    action: { label: "Undo", onClick: () => void reopen(scanId) },
+  })
 }
 
-/** Starts an action on what the user picked from the open scan. */
-async function apply(params: ActionParamsRequest) {
-  if (!scan.value)
-    return
-  actionError.value = undefined
-  submitting.value = true
-  try {
-    applying.value = await startAction(props.id, params, scan.value.id)
-    pendingJob = true
-    follow()
-  }
-  catch (e) {
-    actionError.value = (e as Error).message
-  }
-  finally {
-    submitting.value = false
-  }
+async function reopen(scanId: string) {
+  if (await attempt("Could not reopen the scan", () => reopenScan(props.id, scanId)))
+    await openScan(scanId)
 }
 
-async function discard() {
-  if (!scan.value)
-    return
+/**
+ * Closes a draft's tab, or takes its apply out of the queue (one being applied can't be stopped), with Undo: the draft
+ * comes back, and one that was queued is queued again at the back.
+ */
+async function closeDraft(actionId: string) {
+  const name = dataset.value ? draftNames(dataset.value).get(actionId) ?? "Set value(s)" : "Set value(s)"
+  await leave("actionId", actionId)
+  if (addingTo.value === actionId)
+    addingTo.value = null
+  let closing: ActionResponse | undefined
   try {
-    await discardScan(props.id, scan.value.id)
+    closing = await getAction(props.id, actionId)
   }
-  catch (e) {
-    toast.error("Could not discard", { description: (e as Error).message })
+  catch {
+    // Closing still works; there is just nothing to undo to.
+  }
+  if (!await attempt(`Could not close ${name}`, () => deleteDraft(props.id, actionId)))
     return
-  }
-  scan.value = undefined
-  scanHighlight.value = undefined
-  actionError.value = undefined
-  tab.value = "column"
+  const params = closing?.params.type === "SET_VALUE" ? closing.params : undefined
+  if (!params || (!params.parts.length && !params.newValue))
+    return
+  const queued = closing!.status === "APPLYING"
+  toast(`${name} closed`, {
+    description: queued ? "It was taken out of the queue. Undo queues it again." : undefined,
+    action: { label: "Undo", onClick: () => void reopenDraft(params.parts, params.newValue, queued) },
+  })
+}
+
+async function reopenDraft(parts: ActionPart[], value: ActionNewValue | null, queue: boolean) {
+  let actionId: string | undefined
+  if (!await attempt("Could not bring it back", async () => {
+    actionId = (await createDraft(props.id, parts, value)).id
+    if (queue) {
+      try {
+        await applyAction(props.id, actionId)
+      }
+      catch (e) {
+        // It is back as a draft, whose tab shows what is wrong.
+        toast.error("Could not queue it again", { description: (e as Error).message })
+      }
+    }
+  }))
+    return
+  await openDraft(actionId!)
 }
 
 async function restore(version: number) {
-  try {
-    await restoreVersion(props.id, version)
-  }
-  catch (e) {
-    toast.error("Could not restore", { description: (e as Error).message })
-    return
-  }
-  pendingJob = true
-  follow()
-}
-
-/** What the scan looks at, e.g. "All columns" or "Column age". */
-const scopeLabel = computed(() => {
-  const scope = scan.value?.scope
-  if (!scope)
-    return "All columns"
-  const names = scope.map(position => profile.value?.find(c => c.position === position)?.name ?? `#${position}`)
-  return `${names.length === 1 ? "Column" : "Columns"} ${names.join(", ")}`
-})
-
-/**
- * Cells the picked values select, while the grid shows the version the scan looked at or the current one (which an
- * action from it changes).
- */
-const highlight = computed(() => {
-  const open = scan.value
-  return open && (viewing.value === open.baseVersion || viewingCurrent.value) ? scanHighlight.value : undefined
-})
-
-function selectColumn(position: number) {
-  selectedColumn.value = position
-  if (tab.value === "history")
-    tab.value = "column"
+  await attempt("Could not restore", () => restoreVersion(props.id, version))
 }
 
 watch(() => props.id, load, { immediate: true })
 
-// The shell's header spans the window while the grid is shown.
-const header = useAppHeader()
-watch(viewable, value => header.wide.value = value, { immediate: true })
-onBeforeUnmount(() => {
-  close()
-  header.wide.value = false
-})
+onBeforeUnmount(close)
 
-const tabs = [
-  { id: "column", label: "Column", icon: Columns3 },
-  { id: "scan", label: "Scan", icon: ScanSearch },
-  { id: "history", label: "History", icon: History },
-] as const
+// The tabs are only shown once the dataset is loaded, so for them it is always there.
+provide(WORKSPACE, {
+  dataset: dataset as Workspace["dataset"],
+  profile,
+  versions,
+  addingTo,
+  shown,
+  pendingParts,
+  refresh,
+  newScan,
+  newDraft,
+  addToDraft,
+  closeScan,
+  closeDraft,
+  restore,
+  openData,
+  openScan,
+  openDraft,
+})
 </script>
 
 <template>
-  <!-- Fills the space below the shell's header; the grid scrolls inside it. -->
-  <div class="flex min-h-0 flex-1 flex-col">
-
+  <!-- Fills the window (the page has no app header); each tab scrolls inside it. -->
+  <div class="flex h-svh flex-col">
     <Alert v-if="error" variant="destructive" class="mx-auto mt-6 max-w-3xl">
       <CircleAlert />
       <AlertDescription>{{ error }}</AlertDescription>
     </Alert>
 
     <!-- Until the upload is in the lake: its progress. -->
-    <main v-if="dataset && !viewable" class="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10">
+    <main v-if="dataset && !viewable" class="mx-auto flex min-h-0 w-full max-w-3xl flex-col gap-8 overflow-y-auto px-4 py-10">
       <RouterLink :to="{ name: 'datasets' }" class="text-muted-foreground hover:text-foreground text-sm">
         ← All datasets
       </RouterLink>
@@ -374,9 +385,9 @@ const tabs = [
       </ol>
     </main>
 
-    <!-- The workspace: a spreadsheet of one version, with panels beside it. -->
-    <template v-else-if="dataset && profile && viewing !== undefined">
-      <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-3 py-2">
+    <!-- The workspace: the tab strip, then the open tab. -->
+    <template v-else-if="dataset && opened">
+      <div class="flex shrink-0 items-center gap-3 px-3 pt-2 pb-1">
         <Button variant="ghost" size="icon-sm" as-child aria-label="All datasets">
           <RouterLink :to="{ name: 'datasets' }">
             <ArrowLeft />
@@ -386,160 +397,18 @@ const tabs = [
           {{ dataset.name }}
         </h1>
         <PhaseBadge :phase="dataset.phase" />
-        <label class="text-muted-foreground flex items-center gap-2 text-sm">
-          Version
-          <select
-            class="border-input bg-background text-foreground h-8 max-w-72 rounded-md border px-2 text-sm"
-            :value="viewing"
-            @change="showVersion(Number(($event.target as HTMLSelectElement).value))"
-          >
-            <option v-for="version in versions" :key="version.version" :value="version.version">
-              v{{ version.version }} · {{ describeVersion(version) }}{{ version.current ? " (current)" : "" }}
-            </option>
-          </select>
-        </label>
+        <span class="text-muted-foreground hidden text-xs sm:inline">
+          {{ dataset.fileFormat.toUpperCase() }} · {{ formatBytes(dataset.sizeBytes) }} · version {{ dataset.currentVersion }}
+        </span>
         <div class="flex-1" />
-        <div v-if="working && dataset.job" class="flex items-center gap-2">
-          <LoaderCircle class="size-4 animate-spin" />
-          <Progress :model-value="dataset.job.progress" class="w-32" />
-          <span class="text-muted-foreground max-w-56 truncate text-xs">{{ dataset.job.message ?? "Queued" }}</span>
-        </div>
-        <Button
-          size="sm"
-          :disabled="working"
-          :title="scan?.status === 'SCANNED' ? 'Starts over on every column; the scan under review is discarded' : 'Looks at every column'"
-          @click="runScan('DISGUISED_NULLS')"
-        >
-          <Sparkles />
-          {{ scan?.status === "SCANNED" ? "Scan for disguised nulls again" : "Scan for disguised nulls" }}
-        </Button>
-        <Button
-          variant="outline"
-          size="icon-sm"
-          :aria-label="panelOpen ? 'Hide side panel' : 'Show side panel'"
-          :aria-expanded="panelOpen"
-          :title="panelOpen ? 'Hide side panel' : 'Show side panel'"
-          @click="panelOpen = !panelOpen"
-        >
-          <PanelRightClose v-if="panelOpen" />
-          <PanelRightOpen v-else />
-        </Button>
+        <JobQueueStatus :dataset="dataset" />
       </div>
-
-      <CellBar :cell="selectedCell" :column="cellColumn" />
-
-      <div v-if="!viewingCurrent" class="flex shrink-0 items-center gap-3 border-b bg-amber-50 px-3 py-1.5 text-sm text-amber-900 dark:bg-amber-500/15 dark:text-amber-100">
-        <History class="size-4" />
-        <span>Viewing version {{ viewing }} (read-only). The current version is {{ currentVersion }}.</span>
-        <Button variant="outline" size="xs" @click="showVersion(currentVersion!)">
-          Back to current
-        </Button>
-        <Button variant="outline" size="xs" :disabled="working" @click="restore(viewing)">
-          Restore this version
-        </Button>
-      </div>
-
-      <div class="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <DataGrid
-          :dataset-id="dataset.id"
-          :version="viewing"
-          :columns="profile"
-          :selected-column="selectedColumn"
-          :highlight="highlight"
-          @select-column="selectColumn"
-          @select-cell="selectedCell = $event"
-        />
-        <!-- v-show, not v-if: hiding keeps the panel's state, such as the values ticked in a scan. -->
-        <aside v-show="panelOpen" class="bg-background flex h-[45%] min-h-0 shrink-0 flex-col border-t lg:h-auto lg:w-[400px] lg:border-t-0 lg:border-l">
-          <div class="flex shrink-0 border-b" role="tablist">
-            <button
-              v-for="t in tabs"
-              :key="t.id"
-              type="button"
-              role="tab"
-              :aria-selected="tab === t.id"
-              class="flex flex-1 items-center justify-center gap-1.5 border-b-2 py-2.5 text-sm"
-              :class="tab === t.id ? 'border-primary font-medium' : 'text-muted-foreground hover:text-foreground border-transparent'"
-              @click="tab = t.id"
-            >
-              <component :is="t.icon" class="size-4" />
-              {{ t.label }}
-              <span v-if="t.id === 'scan' && scan && scan.status !== 'FAILED'" class="bg-primary size-1.5 rounded-full" />
-            </button>
-          </div>
-          <div class="min-h-0 flex-1 overflow-y-auto p-4">
-            <template v-if="tab === 'column'">
-              <ColumnPanel
-                v-if="column"
-                :column="column"
-                :busy="working"
-                @find-disguised-nulls="runScan('DISGUISED_NULLS', [column.position])"
-              />
-              <p v-else class="text-muted-foreground text-sm">
-                Click a column header to see its details.
-              </p>
-            </template>
-            <template v-else-if="tab === 'scan'">
-              <component
-                :is="scanPanels[scan.type]"
-                v-if="scan"
-                :scan="scan"
-                :scope-label="scopeLabel"
-                :current-version="currentVersion!"
-                :job="working && dataset.job ? dataset.job : null"
-                :applying="applying !== undefined"
-                :error="actionError"
-                :submitting="submitting"
-                @apply="apply"
-                @discard="discard"
-                @highlight="scanHighlight = $event"
-              />
-              <div v-else class="flex flex-col gap-3">
-                <p class="text-muted-foreground text-sm">
-                  A scan looks at the data without changing it. Then you choose what to do with what it found; every change
-                  makes a new version, so you can always go back.
-                </p>
-                <div class="flex flex-col gap-2 rounded-md border p-3">
-                  <span class="flex items-center gap-2 text-sm font-medium"><Sparkles class="size-4" /> Disguised nulls</span>
-                  <span class="text-muted-foreground text-xs">
-                    Finds values like <code>n/a</code>, <code>-</code> or <code>0000-00-00</code> by their shape and lets the AI
-                    judge them. Then set the ones you choose to empty, or replace them with another value.
-                  </span>
-                  <div class="flex flex-wrap gap-2">
-                    <Button size="sm" :disabled="working" @click="runScan('DISGUISED_NULLS')">
-                      All columns
-                    </Button>
-                    <Button
-                      v-if="column"
-                      variant="outline"
-                      size="sm"
-                      class="max-w-full"
-                      :disabled="working"
-                      @click="runScan('DISGUISED_NULLS', [column.position])"
-                    >
-                      <span class="truncate">Only {{ column.name }}</span>
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </template>
-            <VersionHistory
-              v-else
-              :versions="versions"
-              :viewing="viewing"
-              :busy="working"
-              @view="showVersion"
-              @restore="restore"
-            />
-          </div>
-        </aside>
-      </div>
-
-      <footer class="text-muted-foreground flex h-7 shrink-0 items-center gap-4 border-t px-3 text-xs">
-        <span class="tabular-nums">{{ (profile[0]?.rowCount ?? 0).toLocaleString() }} rows × {{ profile.length }} columns</span>
-        <span>{{ dataset.fileFormat.toUpperCase() }} · {{ formatBytes(dataset.sizeBytes) }}</span>
-        <span>Version {{ viewing }}{{ viewingCurrent ? " (current)" : ` of ${currentVersion}` }}</span>
-      </footer>
+      <WorkspaceTabs :dataset="dataset" :profile="profile" />
+      <RouterView v-slot="{ Component, route: child }">
+        <KeepAlive :max="12">
+          <component :is="Component" :key="child.path" />
+        </KeepAlive>
+      </RouterView>
     </template>
   </div>
 </template>

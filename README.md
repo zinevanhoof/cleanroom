@@ -26,8 +26,8 @@ finds them with SQL rules, a trained placeholder detector and an LLM. The user d
 
 1. **Upload** a CSV, TSV, TXT, Parquet, JSON (also JSONL/NDJSON) or Excel (.xlsx) file, up to 1 GB.
 2. **Look**: once it is loaded, the dataset opens as a spreadsheet. Each column has a profile: nulls, blank strings,
-   distinct values, the most common values, its **shapes** and its spelling variants.
-3. **Scan**: "find disguised nulls" for one column or all columns. The scan lists candidate values per column, each
+   distinct values, the most common values and its **shapes**.
+3. **Scan**: "find disguised nulls" in all columns or the ones you tick. The scan lists candidate values per column, each
    with a verdict (placeholder or not) and, for text columns, the detector's score.
 4. **Act**: tick values from the scan and set them to empty (NULL) or replace them with another value. Each action
    makes a new version.
@@ -46,8 +46,7 @@ odd value out stands out.
 The browser uploads the file straight to Garage with a presigned PUT, so the app never streams the file. The API
 then checks the object, marks the dataset uploaded and queues a PROFILE job. The worker loads the file with DuckDB
 into **DuckLake** (catalog in Postgres, Parquet in the `lake` bucket) as table `ds_<id>`, and profiles every column.
-That is **version 1**. The spelling variants (`Belgium` / `belgium` / `Belgie`) come from rapidfuzz clusters over
-categorical text columns.
+That is **version 1**.
 
 The frontend follows progress through a server-sent event stream. It then reads the profile and pages of rows. The
 rows endpoint reads one version's snapshot by rowid range, so a page only touches the Parquet row groups that hold it.
@@ -57,13 +56,15 @@ rows endpoint reads one version's snapshot by rowid range, so a page only touche
 Looking and changing are kept apart:
 
 - A **scan** reads one version and stores what it found. It never writes to the lake and makes no version; its
-  DuckDB session has the lake attached read-only. A dataset has at most one open scan, and that scan can feed several
-  actions: some values set to NULL, others replaced.
-- An **action** is applied to the current version and makes exactly one new version: `SET_NULL`, `REPLACE` or
-  `RESTORE`. An action that changes cells carries an explicit **selection** (columns and values) picked from a scan,
-  so applying it never reads the scan again. If the data changed since the scan, the API checks that the selection
-  still fits the current version, for example the same columns at the same positions with the same types. If it
-  does not, the action is refused as stale.
+  DuckDB session has the lake attached read-only. A dataset can have any number of open scans, each in its own tab,
+  and one scan can feed several actions: some values set to NULL, others to another value.
+- An **action** is applied to the current version and makes exactly one new version: `SET_VALUE` (set cells to NULL,
+  a blank string or a given text) or `RESTORE` (go back to an earlier version). A `SET_VALUE` is built as a draft
+  from **parts**, each from its own source: values ticked in a scan, cells selected in the grid, typed values, or
+  whole rows and columns. Applying it never reads the scan again. Some parts follow the data, such as typed values
+  or whole columns, and are checked again on whatever version is current. Others are tied to the version they were
+  picked on, such as a scan's values or a range of rows. If a newer version exists, those are refused as stale and
+  the draft offers to scan or select again.
 - Every version after the first is one DuckLake snapshot, tagged with the action that made it. A retried job finds
   its own commit instead of applying twice. Only the changed columns are profiled again; the other profiles are
   copied. Restoring rewrites the table with the old snapshot's rows, and the history stays intact.
@@ -75,7 +76,7 @@ shared.
 
 ### Finding disguised nulls
 
-Per column of the scan's version (`scan/nulls`):
+Per column of the scan's version (`scan/disguisednulls`):
 
 1. **Text or not.** The LLM classifies each text column as TEXT (words: names, cities, categories, comments) or OTHER
    (numbers, dates, codes) from its name and shapes. Typed columns are OTHER without asking.

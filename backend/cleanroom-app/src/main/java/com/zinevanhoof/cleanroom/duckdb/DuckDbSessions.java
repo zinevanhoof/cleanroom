@@ -67,7 +67,6 @@ public class DuckDbSessions {
 					lake.s3AccessKey(), lake.s3SecretKey(), lake.bucket(), postgres.getJdbcUrl(),
 					postgres.getUsername(), postgres.getPassword(), config.memoryLimit(), config.threads(),
 					directory.resolve("tmp"), config.extensionDirectory()), readOnly);
-			session.execute("INSTALL rapidfuzz FROM community; LOAD rapidfuzz");
 			session.execute(VALUE_SHAPE_MACRO);
 			return session;
 		}

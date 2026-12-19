@@ -9,8 +9,8 @@ import com.zinevanhoof.cleanroom.duckdb.LakeColumn;
 import com.zinevanhoof.cleanroom.duckdb.LakeSnapshot;
 import com.zinevanhoof.cleanroom.duckdb.LakeTable;
 import com.zinevanhoof.cleanroom.job.JobHandler;
-import com.zinevanhoof.cleanroom.job.JobStore;
-import com.zinevanhoof.cleanroom.job.JobStore.Claim;
+import com.zinevanhoof.cleanroom.job.JobClaims;
+import com.zinevanhoof.cleanroom.job.JobClaims.Claim;
 import com.zinevanhoof.cleanroom.job.JobType;
 import com.zinevanhoof.cleanroom.version.ColumnProfile;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 class ProfileJob implements JobHandler {
 
-	private final JobStore jobs;
+	private final JobClaims jobs;
 
 	private final DuckDbSessions sessions;
 
@@ -29,7 +29,7 @@ class ProfileJob implements JobHandler {
 
 	private final DatasetProfiler profiler;
 
-	private final ProfileStore store;
+	private final ProfileJobStore store;
 
 	@Override
 	public JobType type() {
@@ -45,7 +45,7 @@ class ProfileJob implements JobHandler {
 			LakeSnapshot snapshot = ingestor.ingest(session, table, dataset.getObjectKey(), dataset.getFileFormat());
 			List<LakeColumn> columns = table.describe(session);
 			jobs.progress(claim, 30, "Profiling columns");
-			List<ColumnProfile> profiles = profiler.profile(session, table, columns, snapshot.rowCount(), (done, total) ->
+			List<ColumnProfile> profiles = profiler.profile(session, dataset.getId(), columns, (done, total) ->
 				jobs.progress(claim, 30 + 65 * done / total, "Profiled %d of %d columns".formatted(done, total)));
 			store.complete(claim, snapshot, columns, profiles);
 		}

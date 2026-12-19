@@ -9,14 +9,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@lucide/vue": "^1.59.0",
+    "@lucide/vue": "^1.92.0",
     "@ory/kratos-client-fetch": "^26.2.0",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/vue-virtual": "^3.13.50",
-    "@vueuse/core": "^15.0.0",
+    "@vueuse/core": "^15.1.0",
     "class-variance-authority": "^0.7.1",
-    "cn": "^0.5.0",
-    "reka-ui": "^2.11.0",
+    "cn": "^0.5.2",
+    "reka-ui": "^2.12.0",
     "tailwindcss": "^4.3.3",
     "vee-validate": "^5.0.0-beta.1",
     "vue": "^3.5.42",

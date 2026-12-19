@@ -1,4 +1,4 @@
-"""Would fuzzy matching of marker keys help the worker's known-marker rule (NullCandidateFinder)? An experiment only.
+"""Would fuzzy matching of marker keys help the worker's known-marker rule (DisguisedNullsCandidateFinder)? An experiment only.
 
 Keys as the worker's marker_key (export_markers.key). Three questions:
   1. What does normalising alone catch? List = only the "base" spellings of placeholders_generated_all.tsv; how many of

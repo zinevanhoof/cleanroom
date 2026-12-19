@@ -2,24 +2,16 @@ package com.zinevanhoof.cleanroom.version;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.UUID;
 
 import com.zinevanhoof.cleanroom.Browser;
-import com.zinevanhoof.cleanroom.GarageContainer;
 import com.zinevanhoof.cleanroom.KratosTestSupport;
+import com.zinevanhoof.cleanroom.TestLake;
 import com.zinevanhoof.cleanroom.TestcontainersConfiguration;
 import com.zinevanhoof.cleanroom.WorkerResults;
-import com.zinevanhoof.cleanroom.lake.LakeConnections;
-import com.zinevanhoof.cleanroom.lake.LakeSettings;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
@@ -52,10 +44,7 @@ class RowsTests {
 	JdbcClient db;
 
 	@Autowired
-	GarageContainer garage;
-
-	@Autowired
-	JdbcConnectionDetails postgres;
+	TestLake lake;
 
 	@Test
 	void rowsArePagedInOrder() throws Exception {
@@ -95,7 +84,7 @@ class RowsTests {
 		UUID actionId = UUID.randomUUID();
 		db.sql("""
 				INSERT INTO action (id, dataset_id, type, status, base_version, params, result_version, cells_changed, created_at, updated_at)
-				VALUES (?, ?, 'SET_NULL', 'APPLIED', 1, '{"type":"SET_NULL","selection":{"columns":[{"position":1,"values":["n/a"],"blanks":false}]}}',
+				VALUES (?, ?, 'SET_VALUE', 'APPLIED', 1, '{"type":"SET_VALUE","parts":[{"kind":"MATCHING","position":1,"column":"country","values":["n/a"],"blanks":false,"from":{"kind":"TYPED"}}],"newValue":{"kind":"NULL"}}',
 				        2, 400, now(), now())""").params(actionId, datasetId).update();
 		new WorkerResults(db).version(datasetId, 2, v2, 0, actionId, 1200);
 
@@ -160,46 +149,15 @@ class RowsTests {
 	}
 
 	private static String table(UUID datasetId) {
-		return LakeConnections.LAKE + ".main.ds_" + datasetId.toString().replace("-", "");
+		return TestLake.table(datasetId);
 	}
 
-	/** Runs SQL on a writable lake connection, as the worker does, and returns the new snapshot. */
 	private long write(String sql) throws Exception {
-		return lake(statement -> {
-			statement.execute(sql);
-			return single(statement, "SELECT id FROM ducklake_current_snapshot('lake')");
-		});
+		return lake.write(sql);
 	}
 
-	/** The single number a query on the lake returns. */
 	private long query(String sql) throws Exception {
-		return lake(statement -> single(statement, sql));
-	}
-
-	private long lake(LakeWork work) throws Exception {
-		LakeSettings settings = new LakeSettings(URI.create(garage.s3Endpoint()), "garage", GarageContainer.ACCESS_KEY,
-				GarageContainer.SECRET_KEY, "lake", postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword(),
-				"256MB", 1, null, null);
-		try (Connection connection = DriverManager.getConnection("jdbc:duckdb:")) {
-			LakeConnections.configure(connection, settings, false);
-			try (Statement statement = connection.createStatement()) {
-				return work.run(statement);
-			}
-		}
-	}
-
-	private static long single(Statement statement, String sql) throws Exception {
-		try (ResultSet result = statement.executeQuery(sql)) {
-			result.next();
-			return result.getLong(1);
-		}
-	}
-
-	@FunctionalInterface
-	private interface LakeWork {
-
-		long run(Statement statement) throws Exception;
-
+		return lake.query(sql);
 	}
 
 }

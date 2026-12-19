@@ -10,72 +10,51 @@ import com.zinevanhoof.cleanroom.action.Action;
 import com.zinevanhoof.cleanroom.action.ActionParams;
 import com.zinevanhoof.cleanroom.action.ActionStatus;
 import com.zinevanhoof.cleanroom.action.ActionType;
-import com.zinevanhoof.cleanroom.action.Selection;
-import com.zinevanhoof.cleanroom.action.replace.ReplaceParams;
-import com.zinevanhoof.cleanroom.action.setnull.SetNullParams;
+import com.zinevanhoof.cleanroom.action.restore.RestoreParams;
+import com.zinevanhoof.cleanroom.action.setvalue.SetValueParams;
 import org.jspecify.annotations.Nullable;
 
 /**
- * An action as the frontend shows it: the answer to starting, reading and restoring. Its params depend on its type
- * and carry the type as {@code "type"}.
+ * An action as the frontend shows it: a draft, or one that is being or was applied. Its params depend on its type and
+ * carry the type as {@code "type"}.
  *
- * @param baseVersion   the version it is applied to
- * @param scanId        the scan its selection came from, if any
+ * @param baseVersion   the version it is applied to; null while it is a draft
  * @param resultVersion the version it made, once APPLIED
- * @param message       why it failed
+ * @param message       why it failed (a draft keeps the reason its last apply failed)
  */
-public record ActionResponse(UUID id, ActionType type, ActionStatus status, int baseVersion, @Nullable UUID scanId,
+public record ActionResponse(UUID id, ActionType type, ActionStatus status, @Nullable Integer baseVersion,
 		Params params, @Nullable Integer resultVersion, @Nullable Long cellsChanged, @Nullable String message,
-		Instant createdAt) {
+		Instant createdAt, Instant updatedAt) {
 
 	@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 	@JsonSubTypes({
-		@JsonSubTypes.Type(value = SetNull.class, name = "SET_NULL"),
-		@JsonSubTypes.Type(value = Replace.class, name = "REPLACE"),
+		@JsonSubTypes.Type(value = SetValue.class, name = "SET_VALUE"),
 		@JsonSubTypes.Type(value = Restore.class, name = "RESTORE")
 	})
-	public sealed interface Params permits SetNull, Replace, Restore {
+	public sealed interface Params permits SetValue, Restore {
 
 		static Params from(ActionParams params) {
 			return switch (params) {
-				case SetNullParams setNull -> new SetNull(ValuesSelection.from(setNull.selection()));
-				case ReplaceParams replace -> new Replace(ValuesSelection.from(replace.selection()), replace.replacement());
-				case com.zinevanhoof.cleanroom.action.restore.RestoreParams restore -> new Restore(restore.targetVersion());
+				case SetValueParams setValue -> new SetValue(setValue.parts().stream().map(ActionPart::from).toList(),
+						ActionNewValue.from(setValue.newValue()));
+				case RestoreParams restore -> new Restore(restore.targetVersion());
 				default -> throw new IllegalArgumentException("No response for " + params.getClass().getSimpleName());
 			};
 		}
 	}
 
-	/** SET_NULL: the cells set to NULL. */
-	public record SetNull(ValuesSelection selection) implements Params {
-	}
-
-	/** REPLACE: the cells that got {@code replacement}. */
-	public record Replace(ValuesSelection selection, String replacement) implements Params {
+	/** SET_VALUE: the cells its parts select get {@code newValue} (none yet in a draft). */
+	public record SetValue(List<ActionPart> parts, @Nullable ActionNewValue newValue) implements Params {
 	}
 
 	/** RESTORE: the version whose data became the new version. */
 	public record Restore(int targetVersion) implements Params {
 	}
 
-	/** Cells by value, per column. */
-	public record ValuesSelection(List<Column> columns) {
-
-		/** @param blanks also VARCHAR cells that were empty after trimming */
-		public record Column(int position, List<String> values, boolean blanks) {
-		}
-
-		static ValuesSelection from(Selection.Values values) {
-			return new ValuesSelection(values.columns().stream()
-				.map(column -> new Column(column.position(), column.values(), column.blanks()))
-				.toList());
-		}
-	}
-
 	public static ActionResponse from(Action action) {
 		return new ActionResponse(action.getId(), action.getType(), action.getStatus(), action.getBaseVersion(),
-				action.getScan() == null ? null : action.getScan().getId(), Params.from(action.getParams()),
-				action.getResultVersion(), action.getCellsChanged(), action.getMessage(), action.getCreatedAt());
+				Params.from(action.getParams()), action.getResultVersion(), action.getCellsChanged(), action.getMessage(),
+				action.getCreatedAt(), action.getUpdatedAt());
 	}
 
 }

@@ -2,7 +2,7 @@
 llama-server, see "LLM use" in the repository's README.md) and compare with the static ranking.
 
 Candidates and their static order come from the SPLIT detector's saved scores on the test tables
-(results/scores-rust-nlfrdeen-int8.jsonl: trained on the train tables only). The LLM gets what the worker's NullJudge
+(results/scores-rust-nlfrdeen-int8.jsonl: trained on the train tables only). The LLM gets what the worker's DisguisedNullsJudge
 gives it, with its system prompt word for word: the column name, type, row count, its 10 most common value shapes with
 examples, and the candidates with their count and shape. Only the last paragraph differs: instead of a verdict and
 reason per candidate it lists the candidates that are placeholders (far fewer output tokens), and the JSON schema only
@@ -32,7 +32,7 @@ SCORES = HERE / "results" / "scores-rust-nlfrdeen-int8.jsonl"
 PLACEHOLDER = ("injected", "native")
 MAX_CHARS = 200
 
-# backend/cleanroom-app/.../scan/nulls/NullJudge.java, word for word except the last paragraph
+# backend/cleanroom-app/.../scan/disguisednulls/DisguisedNullsJudge.java, word for word except the last paragraph
 SYSTEM = """You review one column of a tabular dataset. Some cells hold a placeholder that means "no value" instead of \
 a real value: for example n/a, -, ?, none, unknown, onbekend, 0000-00-00, or a sentinel number such as 999 \
 or -1 in a column where it cannot be a real measurement.

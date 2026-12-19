@@ -1,0 +1,13 @@
+{
+  "schema_id": "default",
+  "traits": {
+    "email": "dev@cleanroom.dev",
+    "name": { "first": "Dev", "last": "User" }
+  },
+  "credentials": {
+    "password": { "config": { "password": "cleanroom-dev" } }
+  },
+  "verifiable_addresses": [
+    { "value": "dev@cleanroom.dev", "via": "email", "verified": true, "status": "completed" }
+  ]
+}

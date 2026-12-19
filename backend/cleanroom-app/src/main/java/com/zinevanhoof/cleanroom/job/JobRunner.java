@@ -5,26 +5,26 @@ import java.util.List;
 import java.util.Map;
 
 import com.zinevanhoof.cleanroom.job.JobHeartbeats.Heartbeat;
-import com.zinevanhoof.cleanroom.job.JobStore.Claim;
+import com.zinevanhoof.cleanroom.job.JobClaims.Claim;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
  * Runs one claimed job with its type's {@link JobHandler}, sending heartbeats while the work runs, and handles the
  * outcome. If the reaper takes the job away (heartbeats stopped arriving in time), the work is discarded; the reaper
- * has already requeued or failed it. Any other failure marks the job FAILED (see {@link JobStore#fail}).
+ * has already requeued or failed it. Any other failure marks the job FAILED (see {@link JobClaims#fail}).
  */
 @Slf4j
 @Component
 public class JobRunner {
 
-	private final JobStore jobs;
+	private final JobClaims jobs;
 
 	private final JobHeartbeats heartbeats;
 
 	private final Map<JobType, JobHandler> handlers = new EnumMap<>(JobType.class);
 
-	JobRunner(JobStore jobs, JobHeartbeats heartbeats, List<JobHandler> handlers) {
+	JobRunner(JobClaims jobs, JobHeartbeats heartbeats, List<JobHandler> handlers) {
 		this.jobs = jobs;
 		this.heartbeats = heartbeats;
 		for (JobHandler handler : handlers)

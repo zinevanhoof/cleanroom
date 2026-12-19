@@ -55,7 +55,7 @@ class Restore implements ActionKind<RestoreParams> {
 		LakeRewrite.stage(session, "SELECT * FROM " + table.sqlAt(target.getSnapshot().snapshotId()) + " ORDER BY rowid");
 		// On one thread, or the rewritten rows may get their rowids out of order (see singleThreaded).
 		return session.singleThreaded(() -> LakeCommits.commit(session, action.getId(),
-				"Restore version " + params.targetVersion(), connection -> LakeRewrite.replace(connection, table)));
+				base.getSnapshot().snapshotId(), "Restore version " + params.targetVersion(), connection -> LakeRewrite.replace(connection, table)));
 	}
 
 	@Override

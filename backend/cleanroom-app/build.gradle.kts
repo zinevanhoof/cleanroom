@@ -67,6 +67,13 @@ hibernate {
 tasks.withType<Test> {
 	useJUnitPlatform()
 	jvmArgs("--enable-native-access=ALL-UNNAMED")
+	// Three test JVMs, each with its own containers (TestcontainersConfiguration): about 23s instead of 37s for one.
+	// More forks barely help, since one pipeline test class takes most of a fork's time.
+	maxParallelForks = 3
+	// The containers are configured from these files, so a change to them runs the tests again.
+	inputs.dir("../../infra/kratos").withPropertyName("kratosConfig").withPathSensitivity(PathSensitivity.RELATIVE)
+	inputs.file("../../infra/garage/garage.toml").withPropertyName("garageConfig").withPathSensitivity(PathSensitivity.NONE)
+	inputs.file("../../infra/postgres/init-kratos.sql").withPropertyName("postgresInit").withPathSensitivity(PathSensitivity.NONE)
 }
 
 // The local LLM (llama-server) runs outside Docker: bootRun starts it in the background when it isn't running
@@ -86,9 +93,9 @@ tasks.register<Exec>("stopLlm") {
 // The placeholder detector is in the compose profile "detector" (infra/compose.yaml), since its image is built from
 // gitignored training output. bootRun turns the profile on when the image exists or can be built; without it, scans
 // run without the detector. SPRING_DOCKER_COMPOSE_PROFILES_ACTIVE, when set, decides instead.
-val detectorModel = layout.projectDirectory.file("../../detector/models/detector-qwen4b-final-nlfrdeen/detector.json").asFile
-
 tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
+	// A local, not a script property: the provider below must not capture the script (configuration cache).
+	val detectorModel = layout.projectDirectory.file("../../detector/models/detector-qwen4b-final-nlfrdeen/detector.json").asFile
 	dependsOn(startLlm)
 	jvmArgs("--enable-native-access=ALL-UNNAMED")
 	jvmArgumentProviders.add(CommandLineArgumentProvider {

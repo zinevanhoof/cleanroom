@@ -110,7 +110,8 @@ public class Job {
 
 	/**
 	 * Gives up on a job whose worker stopped responding. A PROFILE job fails its dataset (there is nothing to show); a
-	 * SCAN job only fails its scan and an APPLY job only its action, so the dataset's current version stays usable.
+	 * SCAN job only fails its scan and an APPLY job only its action (a SET_VALUE action becomes a draft again), so the
+	 * dataset's current version stays usable.
 	 */
 	void failStale() {
 		status = JobStatus.FAILED;

@@ -10,19 +10,19 @@ import com.zinevanhoof.cleanroom.scan.Scan;
 import com.zinevanhoof.cleanroom.scan.ScanResult;
 import com.zinevanhoof.cleanroom.scan.ScanStatus;
 import com.zinevanhoof.cleanroom.scan.ScanType;
-import com.zinevanhoof.cleanroom.scan.nulls.NullScanResult;
+import com.zinevanhoof.cleanroom.scan.disguisednulls.DisguisedNullsScanResult;
 import org.jspecify.annotations.Nullable;
 
 /**
  * A scan as the frontend shows it: the answer to starting and reading one. Its result depends on its type and carries
  * the type as {@code "type"}.
  *
- * @param baseVersion the version it looked at
+ * @param baseVersion the version it looks at; null while its job is queued
  * @param scope       the positions of the columns it looks at; null for every column
  * @param result      what it found, once SCANNED
  * @param message     why it failed
  */
-public record ScanResponse(UUID id, ScanType type, ScanStatus status, int baseVersion, @Nullable List<Integer> scope,
+public record ScanResponse(UUID id, ScanType type, ScanStatus status, @Nullable Integer baseVersion, @Nullable List<Integer> scope,
 		@Nullable Result result, @Nullable String message, Instant createdAt) {
 
 	@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
@@ -32,7 +32,7 @@ public record ScanResponse(UUID id, ScanType type, ScanStatus status, int baseVe
 	public sealed interface Result permits DisguisedNullsResult {
 
 		static Result from(ScanResult result) {
-			if (result instanceof NullScanResult nulls)
+			if (result instanceof DisguisedNullsScanResult nulls)
 				return DisguisedNullsResult.from(nulls);
 			throw new IllegalArgumentException("No response for " + result.getClass().getSimpleName());
 		}
@@ -49,7 +49,7 @@ public record ScanResponse(UUID id, ScanType type, ScanStatus status, int baseVe
 	public record DisguisedNullsResult(boolean aiAvailable, @Nullable String aiMessage, boolean detectorAvailable,
 			List<ColumnResult> columns) implements Result {
 
-		static DisguisedNullsResult from(NullScanResult result) {
+		static DisguisedNullsResult from(DisguisedNullsScanResult result) {
 			return new DisguisedNullsResult(result.aiAvailable(), result.aiMessage(), result.detectorAvailable(),
 					result.columns().stream().map(ColumnResult::from).toList());
 		}
@@ -58,7 +58,7 @@ public record ScanResponse(UUID id, ScanType type, ScanStatus status, int baseVe
 	/** @param blankCount VARCHAR only: values that are empty after trimming (always offered, no verdict needed) */
 	public record ColumnResult(int position, String name, String dataType, long blankCount, List<Candidate> candidates) {
 
-		static ColumnResult from(NullScanResult.ColumnResult column) {
+		static ColumnResult from(DisguisedNullsScanResult.ColumnResult column) {
 			return new ColumnResult(column.position(), column.name(), column.dataType(), column.blankCount(),
 					column.candidates().stream().map(Candidate::from).toList());
 		}
@@ -74,7 +74,7 @@ public record ScanResponse(UUID id, ScanType type, ScanStatus status, int baseVe
 	public record Candidate(String value, long count, String shape, Verdict verdict, @Nullable String reason,
 			@Nullable Double detectorScore) {
 
-		static Candidate from(NullScanResult.Candidate candidate) {
+		static Candidate from(DisguisedNullsScanResult.Candidate candidate) {
 			return new Candidate(candidate.value(), candidate.count(), candidate.shape(), Verdict.from(candidate.verdict()),
 					candidate.reason(), candidate.detectorScore());
 		}
@@ -88,7 +88,7 @@ public record ScanResponse(UUID id, ScanType type, ScanStatus status, int baseVe
 		/** Not judged (LLM unavailable or silent). */
 		UNKNOWN;
 
-		static Verdict from(NullScanResult.Verdict verdict) {
+		static Verdict from(DisguisedNullsScanResult.Verdict verdict) {
 			return switch (verdict) {
 				case NULL -> NULL;
 				case VALUE -> VALUE;

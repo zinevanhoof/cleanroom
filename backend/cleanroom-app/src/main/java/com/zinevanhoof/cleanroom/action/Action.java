@@ -4,15 +4,11 @@ import java.time.Instant;
 import java.util.UUID;
 
 import com.zinevanhoof.cleanroom.dataset.Dataset;
-import com.zinevanhoof.cleanroom.scan.Scan;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,8 +19,9 @@ import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A change to a dataset. It is applied to {@code baseVersion}, the current version when it was started, and its APPLY
- * job makes the dataset's next version. What it does depends on its type ({@link ActionKind}) and its params.
+ * A change to a dataset. A SET_VALUE action starts as a draft, which the user builds in its own tab; applying it (or
+ * starting a RESTORE) queues its APPLY job, which makes the dataset's next version from {@code baseVersion}. What it
+ * does depends on its type ({@link ActionKind}) and its params.
  */
 @Entity
 @Getter
@@ -42,12 +39,11 @@ public class Action {
 	@Enumerated(EnumType.STRING)
 	private ActionStatus status;
 
-	private int baseVersion;
-
-	/** The scan its selection came from, if any. */
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "scan_id")
-	private @Nullable Scan scan;
+	/**
+	 * The version it is applied to: the current one when it was applied, moved on when its job starts after an
+	 * earlier queued action made a version (see {@code ApplyJobStore.load}); null while it is a draft.
+	 */
+	private @Nullable Integer baseVersion;
 
 	/** What it does, which the APPLY job applies. */
 	@JdbcTypeCode(SqlTypes.JSON)
@@ -68,21 +64,43 @@ public class Action {
 	@UpdateTimestamp
 	private Instant updatedAt;
 
-	/**
-	 * A new action on the dataset's current version, about to be applied.
-	 *
-	 * @param scan the scan its selection came from, if any
-	 */
-	static Action start(Dataset dataset, ActionType type, ActionParams params, @Nullable Scan scan) {
+	/** A new draft, which the user builds before applying it. */
+	static Action draft(Dataset dataset, ActionType type, ActionParams params) {
 		Action action = new Action();
 		action.id = UUID.randomUUID();
 		action.datasetId = dataset.getId();
 		action.type = type;
-		action.status = ActionStatus.APPLYING;
-		action.baseVersion = dataset.requireCurrentVersion().getNumber();
-		action.scan = scan;
+		action.status = ActionStatus.DRAFT;
 		action.params = params;
 		return action;
+	}
+
+	/** A new action on the dataset's current version, about to be applied right away (RESTORE). */
+	static Action start(Dataset dataset, ActionType type, ActionParams params) {
+		Action action = draft(dataset, type, params);
+		action.applying(dataset.requireCurrentVersion().getNumber());
+		return action;
+	}
+
+	public boolean isDraft() {
+		return status == ActionStatus.DRAFT;
+	}
+
+	/** Replaces a draft's params. */
+	void edit(ActionParams params) {
+		this.params = params;
+	}
+
+	/** It is applied to this version: its APPLY job is about to be queued. */
+	void applying(int baseVersion) {
+		this.status = ActionStatus.APPLYING;
+		this.baseVersion = baseVersion;
+		this.message = null;
+	}
+
+	/** Its job starts after an earlier action made a version, which it is applied to instead. */
+	void rebase(int baseVersion) {
+		this.baseVersion = baseVersion;
 	}
 
 	public void applied(int resultVersion, long cellsChanged) {
@@ -92,10 +110,18 @@ public class Action {
 		this.message = null;
 	}
 
-	/** Its job failed (or its worker stopped responding); the dataset's current version stays usable. */
+	/**
+	 * Its job failed (or its worker stopped responding); the dataset's current version stays usable. A SET_VALUE action
+	 * becomes a draft again, with the reason, so the user can fix it and apply it again.
+	 */
 	public void failed(String message) {
-		this.status = ActionStatus.FAILED;
 		this.message = message;
+		if (type == ActionType.SET_VALUE) {
+			this.status = ActionStatus.DRAFT;
+			this.baseVersion = null;
+		}
+		else
+			this.status = ActionStatus.FAILED;
 	}
 
 }

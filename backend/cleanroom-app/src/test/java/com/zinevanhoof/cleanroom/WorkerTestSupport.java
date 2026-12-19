@@ -18,6 +18,8 @@ import com.zinevanhoof.cleanroom.duckdb.DuckDbSession;
 import com.zinevanhoof.cleanroom.duckdb.DuckDbSessions;
 import com.zinevanhoof.cleanroom.duckdb.LakeTable;
 import com.zinevanhoof.cleanroom.version.ColumnProfile;
+import com.zinevanhoof.cleanroom.version.ColumnShape;
+import com.zinevanhoof.cleanroom.version.ColumnShapeRepository;
 import com.zinevanhoof.cleanroom.version.DatasetVersion;
 import com.zinevanhoof.cleanroom.version.DatasetVersionRepository;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -36,18 +38,24 @@ public class WorkerTestSupport implements AutoCloseable {
 
 	public static final Duration TIMEOUT = Duration.ofMinutes(2);
 
+	/** How often {@link #awaitJob} looks at the job: a job takes about 0.1s, as long as Awaitility's default delay and interval. */
+	private static final Duration POLL = Duration.ofMillis(10);
+
 	private final JdbcClient db;
 
 	private final DatasetVersionRepository versions;
+
+	private final ColumnShapeRepository shapes;
 
 	private final DuckDbSessions sessions;
 
 	private final S3Client s3;
 
-	public WorkerTestSupport(JdbcClient db, DatasetVersionRepository versions, DuckDbSessions sessions,
-			GarageContainer garage) {
+	public WorkerTestSupport(JdbcClient db, DatasetVersionRepository versions, ColumnShapeRepository shapes,
+			DuckDbSessions sessions, GarageContainer garage) {
 		this.db = db;
 		this.versions = versions;
+		this.shapes = shapes;
 		this.sessions = sessions;
 		this.s3 = S3Client.builder()
 			.endpointOverride(URI.create(garage.s3Endpoint()))
@@ -125,18 +133,28 @@ public class WorkerTestSupport implements AutoCloseable {
 
 	/**
 	 * Inserts an action being applied to the dataset's current version, then its QUEUED APPLY job, as the web side
-	 * does; e.g. SET_NULL with chosen values or RESTORE with a target version.
+	 * does; e.g. SET_VALUE with parts and a value or RESTORE with a target version.
 	 *
 	 * @param params the action's params as JSON
 	 */
 	public Started apply(UUID datasetId, String type, String params) {
+		int current = db.sql("""
+				SELECT v.number FROM dataset d JOIN dataset_version v ON v.id = d.current_version_id WHERE d.id = ?""")
+			.param(datasetId).query(Integer.class).single();
+		return applyOn(datasetId, current, type, params);
+	}
+
+	/**
+	 * {@link #apply} as if it was applied to {@code baseVersion}, e.g. queued behind another action that makes a
+	 * version first.
+	 */
+	public Started applyOn(UUID datasetId, int baseVersion, String type, String params) {
 		UUID actionId = UUID.randomUUID();
 		UUID jobId = UUID.randomUUID();
 		db.sql("""
 				INSERT INTO action (id, dataset_id, type, status, base_version, params, created_at, updated_at)
-				SELECT ?, d.id, ?, 'APPLYING', v.number, cast(? AS jsonb), now(), now()
-				FROM dataset d JOIN dataset_version v ON v.id = d.current_version_id WHERE d.id = ?""")
-			.params(actionId, type, params, datasetId)
+				VALUES (?, ?, ?, 'APPLYING', ?, cast(? AS jsonb), now(), now())""")
+			.params(actionId, datasetId, type, baseVersion, params)
 			.update();
 		db.sql("""
 				INSERT INTO job (id, dataset_id, owner_id, type, status, action_id, created_at)
@@ -146,7 +164,7 @@ public class WorkerTestSupport implements AutoCloseable {
 		return new Started(datasetId, actionId, jobId);
 	}
 
-	/** A DISGUISED_NULLS scan of every column of the dataset's current version, with its QUEUED SCAN job. */
+	/** A DISGUISED_NULLS scan of every column, with its QUEUED SCAN job (which picks the version it looks at). */
 	public Scanning scan(UUID datasetId) {
 		return scan(datasetId, null);
 	}
@@ -156,10 +174,9 @@ public class WorkerTestSupport implements AutoCloseable {
 		UUID scanId = UUID.randomUUID();
 		UUID jobId = UUID.randomUUID();
 		db.sql("""
-				INSERT INTO scan (id, dataset_id, type, status, base_version, scope, created_at, updated_at)
-				SELECT ?, d.id, 'DISGUISED_NULLS', 'SCANNING', v.number, cast(? AS jsonb), now(), now()
-				FROM dataset d JOIN dataset_version v ON v.id = d.current_version_id WHERE d.id = ?""")
-			.params(scanId, scope, datasetId)
+				INSERT INTO scan (id, dataset_id, type, status, scope, created_at, updated_at)
+				VALUES (?, ?, 'DISGUISED_NULLS', 'SCANNING', cast(? AS jsonb), now(), now())""")
+			.params(scanId, datasetId, scope)
 			.update();
 		db.sql("""
 				INSERT INTO job (id, dataset_id, owner_id, type, status, scan_id, created_at)
@@ -174,7 +191,7 @@ public class WorkerTestSupport implements AutoCloseable {
 	 * once, with the job's message, instead of after the whole timeout.
 	 */
 	public void awaitJob(UUID jobId, String status) {
-		await().atMost(TIMEOUT).until(() -> {
+		await().atMost(TIMEOUT).pollDelay(Duration.ZERO).pollInterval(POLL).until(() -> {
 			Map<String, Object> job = job(jobId);
 			Object current = job.get("status");
 			if (status.equals(current))
@@ -214,6 +231,13 @@ public class WorkerTestSupport implements AutoCloseable {
 		Map<String, ColumnProfile> profiles = new LinkedHashMap<>();
 		found.getColumns().forEach(column -> profiles.put(column.name(), found.getProfiles().get(column.position())));
 		return profiles;
+	}
+
+	/** One version's stored shapes by column name, in column order, each column's most common first. */
+	public Map<String, List<ColumnShape>> shapes(UUID datasetId, int version) {
+		Map<String, List<ColumnShape>> shapes = new LinkedHashMap<>();
+		profiles(datasetId, version).forEach((name, profile) -> shapes.put(name, this.shapes.page(profile.getId(), 0, Integer.MAX_VALUE)));
+		return shapes;
 	}
 
 	/** One version's column types by name, in column order. */

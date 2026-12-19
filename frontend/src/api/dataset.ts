@@ -1,4 +1,5 @@
 // Mirrors backend `api/dataset`.
+import type { ActionStatus, ActionType } from "@/api/action"
 import type { ScanStatus, ScanType } from "@/api/scan"
 import { api } from "@/lib/api"
 
@@ -25,28 +26,33 @@ export interface DatasetUploadResponse {
   headers: Record<string, string>
 }
 
-/** A dataset: the list, one dataset, and every `status` event of its stream. */
+/** A dataset: the list, one dataset, and every `status` event of its stream. Its open scans and drafts are its tabs. */
 export interface DatasetResponse {
   id: string
   name: string
   fileFormat: string
   sizeBytes: number
   status: DatasetStatus
-  /** READY: viewable, nothing running. WORKING: viewable, a scan's or an action's job is queued or running. */
+  /** READY: viewable, nothing queued. WORKING: viewable, scans' or actions' jobs are queued or running. */
   phase: DatasetResponse.Phase
   /** Null until the upload is in the lake. */
   currentVersion: number | null
   createdAt: string
-  /** The latest job, if any. */
-  job: DatasetResponse.LatestJob | null
-  /** The latest scan that is still running or under review. */
-  openScan: DatasetResponse.OpenScan | null
+  /** The job that runs now, else the next queued one, else the latest; null before the upload. */
+  job: DatasetResponse.JobState | null
+  /** The queued and running jobs, in the order they run. */
+  jobs: DatasetResponse.JobState[]
+  /** The scans whose tabs are open, oldest first. */
+  openScans: DatasetResponse.OpenScan[]
+  /** The actions whose tabs are open (drafts and those being applied), oldest first. */
+  drafts: DatasetResponse.OpenDraft[]
 }
 
 export declare namespace DatasetResponse {
   type Phase = "UPLOADING" | "QUEUED" | "PROFILING" | "READY" | "WORKING" | "FAILED"
 
-  interface LatestJob {
+  interface JobState {
+    id: string
     type: JobType
     status: JobStatus
     progress: number
@@ -61,6 +67,18 @@ export declare namespace DatasetResponse {
     id: string
     type: ScanType
     status: ScanStatus
+    /** The version it looked at; null while its job is queued. */
+    baseVersion: number | null
+    /** The positions of the columns it looks at; null for every column. */
+    scope: number[] | null
+    createdAt: string
+  }
+
+  interface OpenDraft {
+    id: string
+    type: ActionType
+    status: ActionStatus
+    createdAt: string
   }
 }
 
@@ -79,7 +97,7 @@ export function createDataset(file: File) {
 
 export const confirmDataset = (id: string) => api<void>(`/api/datasets/${id}/confirm`, { method: "POST" })
 
-/** Server-sent `status` events with a {@link DatasetResponse}; the stream ends once the dataset is ready (no job running) or failed. */
+/** Server-sent `status` events with a {@link DatasetResponse}; the stream ends once the dataset is ready (no job queued or running) or failed. */
 export const datasetEventsUrl = (id: string) => `/api/datasets/${id}/events`
 
 /**

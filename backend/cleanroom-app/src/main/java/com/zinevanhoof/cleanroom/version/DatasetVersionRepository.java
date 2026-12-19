@@ -10,8 +10,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface DatasetVersionRepository extends JpaRepository<DatasetVersion, UUID> {
 
-	/** Newest first, each with the action that made it and the scan that action's selection came from. */
-	@EntityGraph(attributePaths = { "action", "action.scan" }, type = EntityGraphType.LOAD)
+	/** Newest first, each with the action that made it. */
+	@EntityGraph(attributePaths = "action", type = EntityGraphType.LOAD)
 	List<DatasetVersion> findByDatasetIdOrderByNumberDesc(UUID datasetId);
 
 	Optional<DatasetVersion> findByDatasetIdAndNumber(UUID datasetId, int number);

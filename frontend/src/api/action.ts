@@ -1,88 +1,171 @@
 // Mirrors backend `api/action`.
 import { api } from "@/lib/api"
 
-export type ActionType = "SET_NULL" | "REPLACE" | "RESTORE"
+export type ActionType = "SET_VALUE" | "RESTORE"
 
-export type ActionStatus = "APPLYING" | "APPLIED" | "FAILED"
+/** DRAFT: being built in its tab. APPLYING: its job is queued or running. A failed SET_VALUE goes back to DRAFT. */
+export type ActionStatus = "DRAFT" | "APPLYING" | "APPLIED" | "FAILED"
 
-/** Cells by value, per column. */
-export interface ValuesSelection {
-  columns: ValuesSelection.Column[]
-}
+/**
+ * One part of an action's input, by its `kind`: the cells with some values in one column, or a range of rows and
+ * columns. Scan values and ranges with rows are bound to the version they were made on; the others follow the data.
+ */
+export type ActionPart = ActionPart.Matching | ActionPart.Range
 
-export declare namespace ValuesSelection {
-  /** Cells of a column whose value is one of `values` (and, with `blanks`, VARCHAR blanks). */
-  interface Column {
+export declare namespace ActionPart {
+  /**
+   * Every cell of a column whose trimmed (VARCHAR) or string value is one of `values`, and with `blanks` every VARCHAR
+   * cell that is empty after trimming.
+   */
+  interface Matching {
+    kind: "MATCHING"
     position: number
+    /** The column's name, checked against the version it is used on. */
+    column: string
     values: string[]
     blanks: boolean
+    from: Source
+  }
+
+  /** Rows `rows` of `version` in the columns `columns`; whole columns without rows, whole rows without columns. */
+  interface Range {
+    kind: "RANGE"
+    /** The version whose row numbers `rows` are; needed with rows. */
+    version: number | null
+    rows: Rows | null
+    columns: ColumnRef[] | null
+  }
+
+  /** Where values came from: a scan's result (`scanId`), the grid, or typed by the user. */
+  interface Source {
+    kind: SourceKind
+    scanId?: string | null
+  }
+
+  type SourceKind = "SCAN" | "GRID" | "TYPED"
+
+  /** Row numbers from 0, both ends included. */
+  interface Rows {
+    from: number
+    to: number
+  }
+
+  interface ColumnRef {
+    position: number
+    name: string
   }
 }
 
-/** What an action does, by its type. */
-export type ActionParamsRequest = ActionParamsRequest.SetNull | ActionParamsRequest.Replace | ActionParamsRequest.Restore
+/** What a SET_VALUE action sets the cells to: NULL, blank text (VARCHAR only) or `text` (cast to the column's type). */
+export interface ActionNewValue {
+  kind: ActionNewValue.Kind
+  text: string | null
+}
+
+export declare namespace ActionNewValue {
+  type Kind = "NULL" | "BLANK" | "TEXT"
+}
+
+/** What a draft does, by its type; it may be incomplete while the user builds it. */
+export type ActionParamsRequest = ActionParamsRequest.SetValue
 
 export declare namespace ActionParamsRequest {
-  /** The selected cells become NULL. */
-  interface SetNull {
-    type: "SET_NULL"
-    selection: ValuesSelection
-  }
-
-  /** The selected cells get `replacement` (cast to the column's type for columns that are not VARCHAR). */
-  interface Replace {
-    type: "REPLACE"
-    selection: ValuesSelection
-    replacement: string
-  }
-
-  interface Restore {
-    type: "RESTORE"
-    /** The version whose data becomes the new version. */
-    targetVersion: number
+  interface SetValue {
+    type: "SET_VALUE"
+    parts?: ActionPart[] | null
+    newValue?: ActionNewValue | null
   }
 }
 
-/** Starts an action on the current version; it is applied right away. */
-export interface StartActionRequest {
-  type: ActionType
-  /** The scan its selection came from, if any; it may be of an older version while the selected columns did not change. */
-  scanId?: string | null
+/** Creates a draft, which the user builds in its own tab and applies later. */
+export interface CreateDraftRequest {
   params: ActionParamsRequest
 }
 
-/** An action: the answer to starting, reading and restoring. */
+/** Replaces a draft's params; the builder saves as the user edits. */
+export interface UpdateDraftRequest {
+  params: ActionParamsRequest
+}
+
+/** Which cells an input selects, and what setting a value would change. */
+export interface PreviewRequest {
+  /** The version to look at; the current one when left out. */
+  version?: number | null
+  parts: ActionPart[]
+  /** Without one only the selected cells are counted. */
+  newValue?: ActionNewValue | null
+}
+
+/** What an input selects on one version, and what setting the value would change. */
+export interface PreviewResponse {
+  version: number
+  /** Per touched column, in column order. */
+  columns: PreviewResponse.Column[]
+  /** The first rows with a selected cell, with those cells' current values. */
+  samples: PreviewResponse.SampleRow[]
+  /** What keeps the input and value from being applied to this version. */
+  problems: PreviewResponse.Problem[]
+  /** Per part (in the order sent), how many cells it selects; null for a part with a problem. */
+  parts: (number | null)[]
+}
+
+export declare namespace PreviewResponse {
+  interface Column {
+    position: number
+    name: string
+    dataType: string
+    /** How many of its cells the input selects. */
+    selected: number
+    /** How many of those do not have the value yet; null without a value. */
+    changed: number | null
+  }
+
+  interface SampleRow {
+    /** The row number in the version (from 0). */
+    row: number
+    cells: SampleCell[]
+  }
+
+  interface SampleCell {
+    position: number
+    /** The cell's current value; null for NULL. */
+    before: string | null
+  }
+
+  interface Problem {
+    /** `invalid_request`, or `stale_input` for a part made on another version (or whose column changed). */
+    error: "invalid_request" | "stale_input"
+    message: string
+    /** The index of the part it is about; null for the whole input or the value. */
+    part: number | null
+  }
+}
+
+/** An action: a draft, or one that is being or was applied. */
 export interface ActionResponse {
   id: string
   type: ActionType
   status: ActionStatus
-  /** The version it is applied to. */
-  baseVersion: number
-  /** The scan its selection came from, if any. */
-  scanId: string | null
+  /** The version it is applied to; null while it is a draft. */
+  baseVersion: number | null
   params: ActionResponse.Params
   /** The version it made, once APPLIED. */
   resultVersion: number | null
   cellsChanged: number | null
-  /** Why it failed. */
+  /** Why it failed (a draft keeps the reason its last apply failed). */
   message: string | null
   createdAt: string
+  updatedAt: string
 }
 
 export declare namespace ActionResponse {
-  type Params = SetNull | Replace | Restore
+  type Params = SetValue | Restore
 
-  /** SET_NULL: the cells set to NULL. */
-  interface SetNull {
-    type: "SET_NULL"
-    selection: ValuesSelection
-  }
-
-  /** REPLACE: the cells that got `replacement`. */
-  interface Replace {
-    type: "REPLACE"
-    selection: ValuesSelection
-    replacement: string
+  /** SET_VALUE: the cells its parts select get `newValue` (none yet in a draft). */
+  interface SetValue {
+    type: "SET_VALUE"
+    parts: ActionPart[]
+    newValue: ActionNewValue | null
   }
 
   /** RESTORE: the version whose data became the new version. */
@@ -92,14 +175,32 @@ export declare namespace ActionResponse {
   }
 }
 
-/** Starts an action; follow the dataset's events until its job is done. */
-export function startAction(id: string, params: ActionParamsRequest, scanId?: string | null) {
-  const request: StartActionRequest = { type: params.type, scanId: scanId ?? null, params }
+/** Creates a Set value(s) draft, possibly with parts and a value already. */
+export function createDraft(id: string, parts: ActionPart[] = [], newValue: ActionNewValue | null = null) {
+  const request: CreateDraftRequest = { params: { type: "SET_VALUE", parts, newValue } }
   return api<ActionResponse>(`/api/datasets/${id}/actions`, { json: request })
 }
 
-/** Makes a new version with an older version's data (a RESTORE action). */
+export function updateDraft(id: string, actionId: string, parts: ActionPart[], newValue: ActionNewValue | null) {
+  const request: UpdateDraftRequest = { params: { type: "SET_VALUE", parts, newValue } }
+  return api<ActionResponse>(`/api/datasets/${id}/actions/${actionId}`, { method: "PUT", json: request })
+}
+
+/** Closes a draft, or an action whose apply is still queued; 409 `already_applying` once it runs. */
+export const deleteDraft = (id: string, actionId: string) =>
+  api<void>(`/api/datasets/${id}/actions/${actionId}`, { method: "DELETE" })
+
+/** Applies a draft to the current version; follow the dataset's events until its job is done. */
+export const applyAction = (id: string, actionId: string) =>
+  api<ActionResponse>(`/api/datasets/${id}/actions/${actionId}/apply`, { method: "POST" })
+
+/** Makes a new version with an older version's data (a RESTORE action), applied right away. */
 export const restoreVersion = (id: string, version: number) =>
   api<ActionResponse>(`/api/datasets/${id}/versions/${version}/restore`, { method: "POST" })
 
 export const getAction = (id: string, actionId: string) => api<ActionResponse>(`/api/datasets/${id}/actions/${actionId}`)
+
+/** Problems are part of the answer, not errors. */
+export function previewInput(id: string, request: PreviewRequest) {
+  return api<PreviewResponse>(`/api/datasets/${id}/preview`, { json: request })
+}

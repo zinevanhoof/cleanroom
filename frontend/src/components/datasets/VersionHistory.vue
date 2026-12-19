@@ -14,7 +14,6 @@ defineProps<{
   versions: VersionResponse[]
   /** The version shown in the grid. */
   viewing: number
-  busy: boolean
 }>()
 
 const emit = defineEmits<{
@@ -32,7 +31,8 @@ const confirming = ref<number>()
         History
       </h3>
       <p class="text-muted-foreground text-sm">
-        Every action makes a new version. Restoring makes a new version too, so you can always go back.
+        Every action makes a new version. Restoring makes a new version too, so you can always go back. A restore waits for
+        the jobs queued before it.
       </p>
     </div>
     <ol class="flex flex-col">
@@ -71,14 +71,14 @@ const confirming = ref<number>()
               <Eye /> View
             </Button>
             <template v-if="confirming === version.version">
-              <Button size="xs" :disabled="busy" @click="emit('restore', version.version); confirming = undefined">
+              <Button size="xs" @click="emit('restore', version.version); confirming = undefined">
                 <RotateCcw /> Restore as new version
               </Button>
               <Button variant="ghost" size="xs" @click="confirming = undefined">
                 Cancel
               </Button>
             </template>
-            <Button v-else variant="outline" size="xs" :disabled="busy" @click="confirming = version.version">
+            <Button v-else variant="outline" size="xs" @click="confirming = version.version">
               <History /> Restore…
             </Button>
           </div>

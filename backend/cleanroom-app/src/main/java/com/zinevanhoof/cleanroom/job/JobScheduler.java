@@ -9,7 +9,6 @@ import com.zinevanhoof.cleanroom.scan.Scan;
 import com.zinevanhoof.cleanroom.web.ApiException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -17,9 +16,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Creates jobs within the active-job limits, which the database enforces: one QUEUED/RUNNING job per dataset (a
- * partial unique index) and {@code cleanroom.limits.max-active-jobs} per user (counted under a per-owner advisory
- * lock). Either conflict is a 409 {@code too_many_active_jobs}. A queued job is just its QUEUED row: the worker
+ * Queues jobs. A user may have {@code cleanroom.limits.max-queued-jobs} queued or running jobs (counted under a
+ * per-owner advisory lock, else a 409 {@code too_many_queued_jobs}); a dataset may have any number, which run one at a
+ * time in the order they were queued ({@link JobClaims#claimNext}). A queued job is just its QUEUED row: the worker
  * ({@link JobPoller}) claims it from the table once the transaction commits.
  */
 @Component
@@ -36,7 +35,7 @@ public class JobScheduler {
 
 	/**
 	 * Takes a transaction-scoped advisory lock on the owner, released at commit or rollback. Everything that creates
-	 * a job for this owner takes it before counting their active jobs, so count-then-insert cannot interleave.
+	 * a job for this owner takes it before counting their queued jobs, so count-then-insert cannot interleave.
 	 */
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void lock(UUID ownerId) {
@@ -44,9 +43,10 @@ public class JobScheduler {
 	}
 
 	/** Fails fast when the owner is at the limit (checked again, under the lock, by {@link #schedule}). */
-	public void checkActiveJobs(UUID ownerId) {
-		if (jobs.countByOwnerIdAndStatusIn(ownerId, JobStatus.ACTIVE) >= limits.maxActiveJobs())
-			throw activeJobConflict();
+	public void checkQueuedJobs(UUID ownerId) {
+		if (jobs.countByOwnerIdAndStatusIn(ownerId, JobStatus.ACTIVE) >= limits.maxQueuedJobs())
+			throw new ApiException(HttpStatus.CONFLICT, "too_many_queued_jobs",
+					"You already have %d jobs queued or running; wait for some to finish".formatted(limits.maxQueuedJobs()));
 	}
 
 	/** Queues the PROFILE job of an uploaded dataset; call {@link #lock} first in the same transaction. */
@@ -68,23 +68,26 @@ public class JobScheduler {
 	}
 
 	private Job schedule(Job queued) {
-		checkActiveJobs(queued.getOwnerId());
-		Job job;
-		try {
-			// Flush now so the one-active-job-per-dataset index is checked here, not at commit.
-			job = jobs.saveAndFlush(queued);
-		}
-		catch (DataIntegrityViolationException e) {
-			throw activeJobConflict();
-		}
+		checkQueuedJobs(queued.getOwnerId());
+		// Flushed so createdAt (the queue order) is set.
+		Job job = jobs.saveAndFlush(queued);
 		events.publishEvent(new JobQueued(job.getId()));
 		return job;
 	}
 
-	private ApiException activeJobConflict() {
-		String message = limits.maxActiveJobs() == 1 ? "You already have a job running"
-				: "You already have %d jobs running".formatted(limits.maxActiveJobs());
-		return new ApiException(HttpStatus.CONFLICT, "too_many_active_jobs", message);
+	/** Stops a scan's job, queued or running (a running scan only reads, so stopping it leaves nothing behind). */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void cancelScan(UUID scanId) {
+		jobs.deleteActiveScanJob(scanId);
+	}
+
+	/**
+	 * Takes an action's APPLY job out of the queue; false when it already started. A running apply cannot be stopped:
+	 * it may already have written to the lake.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public boolean cancelQueuedApply(UUID actionId) {
+		return jobs.deleteQueuedApplyJob(actionId) > 0;
 	}
 
 }

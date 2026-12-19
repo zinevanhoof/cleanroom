@@ -18,7 +18,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
  * Server-sent status updates for one dataset. Jobs report progress only in the database (and may run in another
- * process), so open streams are refreshed by polling it; a {@code status} event is sent whenever the view changes, and the stream completes
+ * process), so open streams are refreshed by polling it every {@code cleanroom.events.poll-interval}; a {@code status} event is sent whenever the view changes, and the stream completes
  * once the dataset is ready or failed.
  */
 @Slf4j
@@ -59,7 +59,7 @@ class DatasetEvents {
 		return emitter;
 	}
 
-	@Scheduled(fixedDelay = 1000)
+	@Scheduled(fixedDelayString = "${cleanroom.events.poll-interval:1s}")
 	void refresh() {
 		subscriptions.forEach((emitter, subscription) -> {
 			try {

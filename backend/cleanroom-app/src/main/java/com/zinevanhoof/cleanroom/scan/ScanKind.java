@@ -1,7 +1,7 @@
 package com.zinevanhoof.cleanroom.scan;
 
-import com.zinevanhoof.cleanroom.job.JobStore.Claim;
-import com.zinevanhoof.cleanroom.scan.ScanStore.Context;
+import com.zinevanhoof.cleanroom.job.JobClaims.Claim;
+import com.zinevanhoof.cleanroom.scan.ScanJobStore.Context;
 
 /**
  * What one {@link ScanType} looks for; one Spring bean per type, found through {@link ScanKinds}. The lifecycle around

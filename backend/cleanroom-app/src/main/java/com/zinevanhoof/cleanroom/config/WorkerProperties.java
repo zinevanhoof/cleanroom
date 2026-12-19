@@ -16,11 +16,12 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param pollInterval how long an idle job thread waits before looking for a QUEUED job again (jobs queued by this
  *                   process wake it at once)
  * @param duckdb     resources for the per-job DuckDB database
- * @param clustering when and how values of a column are grouped into spelling variants
  * @param shapes     how many value shapes the profile keeps per column
  * @param nulls      how candidate disguised nulls are found and judged
  * @param detector   where the placeholder detector service runs
  * @param instanceId identifies this worker process in {@code job.claimed_by}; generated (host, pid, random) when unset
+ * @param maxRunningPerUser how many of one user's jobs run at once, over all worker instances; the others wait in the
+ *                   queue (a dataset's jobs always run one at a time)
  * @param heartbeatInterval how often a running job's {@code heartbeat_at} is refreshed; must stay well below
  *                   {@code cleanroom.jobs.reaper.stale-after}
  */
@@ -30,12 +31,12 @@ public record WorkerProperties(
 		@DefaultValue("1") int concurrency,
 		@DefaultValue("1s") Duration pollInterval,
 		@DefaultValue DuckDb duckdb,
-		@DefaultValue Clustering clustering,
 		@DefaultValue Shapes shapes,
-		@DefaultValue Nulls nulls,
+		@DefaultValue DisguisedNulls disguisedNulls,
 		@DefaultValue Detector detector,
 		@Nullable String instanceId,
-		@DefaultValue("15s") Duration heartbeatInterval) {
+		@DefaultValue("15s") Duration heartbeatInterval,
+		@DefaultValue("1") int maxRunningPerUser) {
 
 	/**
 	 * @param memoryLimit        DuckDB {@code memory_limit}
@@ -55,22 +56,11 @@ public record WorkerProperties(
 	}
 
 	/**
-	 * @param maxDistinct         only columns with at most this many distinct values are clustered
-	 * @param maxDistinctRatio    ...and whose distinct values are at most this share of their values (skips ids, emails)
-	 * @param similarityThreshold minimum Jaro-Winkler similarity (0..1) between normalized values to group them
-	 */
-	public record Clustering(
-			@DefaultValue("500") int maxDistinct,
-			@DefaultValue("0.5") double maxDistinctRatio,
-			@DefaultValue("0.9") double similarityThreshold) {
-	}
-
-	/**
-	 * @param maxShapes        shapes kept per column, most common first
+	 * @param maxShapes        shapes stored per column profile, most common first (in {@code column_shape})
 	 * @param examplesPerShape most common values kept per shape
 	 */
 	public record Shapes(
-			@DefaultValue("20") int maxShapes,
+			@DefaultValue("1000") int maxShapes,
 			@DefaultValue("3") int examplesPerShape) {
 	}
 
@@ -88,22 +78,22 @@ public record WorkerProperties(
 	 *
 	 * @param detectorCandidates TEXT columns: values with the best detector scores shown to the LLM
 	 * @param textShapes         TEXT columns: most common shapes shown to the LLM
-	 * @param otherShapes        OTHER columns: shapes shown to the LLM (the profile keeps {@link Shapes#maxShapes})
+	 * @param otherShapes        OTHER columns: shapes shown to the LLM (a profile stores {@link Shapes#maxShapes})
 	 * @param maxValueLength     longer values are never shown to the LLM as candidates or examples
 	 * @param rareShapeShare     a shape is rare below this share of the column's values...
 	 * @param maxRareShapeValues ...when it has at most this many distinct values (free text has many rare shapes)...
 	 * @param dominantShapeShare ...and the column's most common shape has at least this share (so it has a usual form)
 	 * @param topValues          the column's most frequent values (occurring more than once) are candidates too
-	 * @param maxCandidates      candidates per column, the strongest evidence first (see NullCandidateFinder)
+	 * @param maxCandidates      candidates per column, the strongest evidence first (see DisguisedNullsCandidateFinder)
 	 * @param maxCandidateLength longer values are never candidates
 	 * @param markers            known placeholder spellings besides placeholder-markers.txt (the research corpus's),
-	 *                           compared on the same key (see NullCandidateFinder)
+	 *                           compared on the same key (see DisguisedNullsCandidateFinder)
 	 * @param fuzzyMarkerDistance  a value whose key is at most this many edits (Damerau-Levenshtein) from a marker key
 	 *                             is a candidate too (0: exact keys only)...
 	 * @param fuzzyMarkerMinLength ...when both keys have at least this many characters
 	 * @param disableThinking    asks the model's chat template to skip its thinking phase (Qwen-style models)
 	 */
-	public record Nulls(
+	public record DisguisedNulls(
 			@DefaultValue("50") int detectorCandidates,
 			@DefaultValue("10") int textShapes,
 			@DefaultValue("20") int otherShapes,
@@ -124,7 +114,7 @@ public record WorkerProperties(
 	/**
 	 * The placeholder detector service (detector/rust-detector; service {@code detector} in infra/compose.yaml). It scores the
 	 * values of text columns, the kind of column it was trained on. Which columns hold text the LLM decides (see
-	 * {@link Nulls}); without the LLM the research corpus's rule does (detector/textcheck.py): VARCHAR with at least
+	 * {@link DisguisedNulls}); without the LLM the research corpus's rule does (detector/textcheck.py): VARCHAR with at least
 	 * {@code minFilled} non-blank cells, of which at least {@code minWordShare} of the distinct values are words (at
 	 * least 2 letters, letters at least 80% of the non-space characters, not a {@code snake_case}/{@code camelCase}
 	 * identifier). Scores are relative to the column, so the fallback's picks are a ranking: the top {@code topValues}

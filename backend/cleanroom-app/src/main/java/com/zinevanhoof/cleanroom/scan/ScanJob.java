@@ -1,7 +1,7 @@
 package com.zinevanhoof.cleanroom.scan;
 
 import com.zinevanhoof.cleanroom.job.JobHandler;
-import com.zinevanhoof.cleanroom.job.JobStore.Claim;
+import com.zinevanhoof.cleanroom.job.JobClaims.Claim;
 import com.zinevanhoof.cleanroom.job.JobType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 class ScanJob implements JobHandler {
 
-	private final ScanStore store;
+	private final ScanJobStore store;
 
 	private final ScanKinds kinds;
 
@@ -22,7 +22,7 @@ class ScanJob implements JobHandler {
 
 	@Override
 	public void run(Claim claim) throws Exception {
-		ScanStore.Context context = store.load(claim);
+		ScanJobStore.Context context = store.load(claim);
 		store.scanned(claim, kinds.get(context.scan().getType()).scan(claim, context));
 	}
 

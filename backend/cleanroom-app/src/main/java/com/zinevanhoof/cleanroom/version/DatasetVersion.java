@@ -1,13 +1,14 @@
 package com.zinevanhoof.cleanroom.version;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 import com.zinevanhoof.cleanroom.action.Action;
 import com.zinevanhoof.cleanroom.duckdb.LakeColumn;
 import com.zinevanhoof.cleanroom.duckdb.LakeSnapshot;
-import jakarta.persistence.Basic;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -16,7 +17,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderColumn;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -62,12 +66,14 @@ public class DatasetVersion {
 	private List<LakeColumn> columns;
 
 	/**
-	 * One per column, in the same order. Large, so only loaded when read, which must happen inside a transaction; code
-	 * that uses them after it (the jobs) gets the version from {@link DatasetVersionRepository#getWithProfiles}.
+	 * One per column, in the same order (a profile's index is its column's position). Shared with the versions that
+	 * kept a column; new ones are saved with the version. Only loaded when read, which must happen inside a transaction;
+	 * code that uses them after it (the jobs) gets the version from {@link DatasetVersionRepository#getWithProfiles}.
 	 */
-	@JdbcTypeCode(SqlTypes.JSON)
-	@Mutability(Immutability.class)
-	@Basic(fetch = FetchType.LAZY)
+	@ManyToMany(cascade = CascadeType.PERSIST)
+	@JoinTable(name = "dataset_version_profile", joinColumns = @JoinColumn(name = "version_id"),
+			inverseJoinColumns = @JoinColumn(name = "profile_id"))
+	@OrderColumn(name = "position")
 	private List<ColumnProfile> profiles;
 
 	/** Set by Hibernate when the row is inserted. */
@@ -81,15 +87,14 @@ public class DatasetVersion {
 		if (columns.size() != profiles.size())
 			throw new IllegalArgumentException("%d columns with %d profiles".formatted(columns.size(), profiles.size()));
 		for (int i = 0; i < columns.size(); i++)
-			if (columns.get(i).position() != i || profiles.get(i).position() != i)
-				throw new IllegalArgumentException("Column %d has position %d and a profile of position %d"
-					.formatted(i, columns.get(i).position(), profiles.get(i).position()));
+			if (columns.get(i).position() != i)
+				throw new IllegalArgumentException("Column %d has position %d".formatted(i, columns.get(i).position()));
 		this.datasetId = datasetId;
 		this.number = number;
 		this.action = action;
 		this.snapshot = snapshot;
 		this.columns = List.copyOf(columns);
-		this.profiles = List.copyOf(profiles);
+		this.profiles = new ArrayList<>(profiles);
 	}
 
 	/** The column at this position; throws when there is none. */

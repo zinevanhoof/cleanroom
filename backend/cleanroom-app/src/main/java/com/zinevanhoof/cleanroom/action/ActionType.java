@@ -1,10 +1,8 @@
 package com.zinevanhoof.cleanroom.action;
 
 public enum ActionType {
-	/** Chosen values become NULL. */
-	SET_NULL,
-	/** Chosen values become one other value. */
-	REPLACE,
+	/** The cells of its input get one value: NULL, blank text or a typed value. */
+	SET_VALUE,
 	/** An older version's data becomes the new version. */
 	RESTORE
 }

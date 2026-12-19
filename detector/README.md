@@ -67,7 +67,7 @@ Other scripts:
   (`cargo run --release --bin score_file -- … --int8` in `rust-detector/`) value by value.
 - `large_columns.py`: recall on large merged test columns, scored by a running service with the split detector.
 - `llm_rerank.py`: reranks the split detector's top 30 per column with the local LLM, the way the worker's
-  `NullJudge` asks. Needs `results/scores-rust-nlfrdeen-int8.jsonl` (the split detector's int8 scores from `score_file`).
+  `DisguisedNullsJudge` asks. Needs `results/scores-rust-nlfrdeen-int8.jsonl` (the split detector's int8 scores from `score_file`).
 - `export_markers.py`: writes the worker's known markers (`placeholder-markers.txt`) from the corpus's spellings.
 - `fuzzy_markers.py`: the measurement behind the worker's fuzzy marker match (1 edit, keys of 6+ characters).
 - `textcheck.py`: how much text a table file has, and the corpus's "is this a text column" rule. The worker's fallback

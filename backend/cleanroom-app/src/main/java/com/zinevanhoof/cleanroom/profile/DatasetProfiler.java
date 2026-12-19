@@ -8,11 +8,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 import com.zinevanhoof.cleanroom.config.WorkerProperties;
 import com.zinevanhoof.cleanroom.version.ColumnProfile;
-import com.zinevanhoof.cleanroom.version.ColumnProfile.Shape;
-import com.zinevanhoof.cleanroom.version.ColumnProfile.ValueCluster;
+import com.zinevanhoof.cleanroom.version.ColumnShape;
 import com.zinevanhoof.cleanroom.duckdb.DuckDbSession;
 import com.zinevanhoof.cleanroom.duckdb.LakeColumn;
 import com.zinevanhoof.cleanroom.duckdb.LakeTable;
@@ -20,8 +20,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * Profiles the columns of a lake table's latest version: counts, samples, value shapes, and spelling-variant clusters
- * for categorical text columns. Types are not guessed; each column keeps the type it has in the lake.
+ * Profiles the columns of a lake table's latest version: counts and value shapes (the most common
+ * {@code cleanroom.worker.shapes.max-shapes}, which the jobs store in {@code column_shape}). Types are not guessed; each column keeps the type it has in the lake.
  */
 @Component
 @RequiredArgsConstructor
@@ -36,11 +36,6 @@ public class DatasetProfiler {
 			       %3$s AS blank_count,
 			       count(DISTINCT %4$s) AS distinct_count
 			FROM (SELECT %1$s AS c FROM %2$s)""";
-
-	private static final String SAMPLES = """
-			SELECT s FROM (SELECT CAST(%1$s AS VARCHAR) AS s FROM %2$s)
-			WHERE s IS NOT NULL %3$s
-			GROUP BY s ORDER BY count(*) DESC, s LIMIT 5""";
 
 	/**
 	 * Values (trimmed text, or the string form) grouped by {@code value_shape} (see DuckDbSessions); per shape its
@@ -66,8 +61,6 @@ public class DatasetProfiler {
 
 	private final WorkerProperties properties;
 
-	private final ValueClusterer clusterer;
-
 	/** Reports progress as (columns done, total columns). */
 	public interface Progress {
 
@@ -76,21 +69,21 @@ public class DatasetProfiler {
 	}
 
 	/**
-	 * @param columns  the columns to profile
-	 * @param rowCount the table's rows
-	 * @return one profile per given column, in the same order
+	 * @param columns the columns to profile
+	 * @return one per given column, in the same order, each new and with its most common shapes
 	 */
-	public List<ColumnProfile> profile(DuckDbSession session, LakeTable table, List<LakeColumn> columns, long rowCount,
-			Progress progress) throws SQLException {
+	public List<ColumnProfile> profile(DuckDbSession session, UUID datasetId, List<LakeColumn> columns, Progress progress)
+			throws SQLException {
+		LakeTable table = LakeTable.of(datasetId);
 		List<ColumnProfile> profiles = new ArrayList<>();
 		for (LakeColumn column : columns) {
-			profiles.add(profileColumn(session, table, column, rowCount));
+			profiles.add(profileColumn(session, datasetId, table, column));
 			progress.columnsProfiled(profiles.size(), columns.size());
 		}
 		return profiles;
 	}
 
-	private ColumnProfile profileColumn(DuckDbSession session, LakeTable table, LakeColumn column, long rowCount)
+	private ColumnProfile profileColumn(DuckDbSession session, UUID datasetId, LakeTable table, LakeColumn column)
 			throws SQLException {
 		String blanks = column.isText() ? "count(*) FILTER (WHERE c IS NOT NULL AND trim(c) = '')" : "0";
 		String distinct = column.isNested() ? "CAST(c AS VARCHAR)" : "c";
@@ -106,21 +99,16 @@ public class DatasetProfiler {
 			distinctCount = stats.getLong("distinct_count");
 		}
 
-		List<Shape> shapes = new ArrayList<>();
-		long shapeCount = column.isNested() ? 0 : shapes(session, table, column, shapes);
+		UUID profileId = UUID.randomUUID();
+		List<ColumnShape> shapes = new ArrayList<>();
+		long shapeCount = column.isNested() ? 0 : shapes(session, profileId, table, column, shapes);
 
-		WorkerProperties.Clustering clustering = properties.clustering();
-		long valueCount = rowCount - nullCount - blankCount;
-		List<ValueCluster> clusters = column.isText() && distinctCount <= clustering.maxDistinct()
-				&& distinctCount <= clustering.maxDistinctRatio() * valueCount
-						? clusterer.clusters(session, table.sql(), column.sql()) : List.of();
-
-		return new ColumnProfile(column.position(), nullCount, blankCount, distinctCount,
-				samples(session, table, column), shapes, shapeCount, clusters);
+		return new ColumnProfile(profileId, datasetId, nullCount, blankCount, distinctCount, shapeCount, shapes);
 	}
 
-	/** Adds the column's most common shapes and returns how many distinct shapes it has. */
-	private long shapes(DuckDbSession session, LakeTable table, LakeColumn column, List<Shape> into) throws SQLException {
+	/** Adds the column's most common shapes, ranked, and returns how many distinct shapes it has. */
+	private long shapes(DuckDbSession session, UUID profileId, LakeTable table, LakeColumn column,
+			List<ColumnShape> into) throws SQLException {
 		WorkerProperties.Shapes config = properties.shapes();
 		long shapeCount = 0;
 		try (PreparedStatement statement = session.connection().prepareStatement(SHAPES.formatted(column.textSql(), table.sql()))) {
@@ -128,25 +116,13 @@ public class DatasetProfiler {
 			statement.setInt(2, config.examplesPerShape());
 			try (ResultSet result = statement.executeQuery()) {
 				while (result.next()) {
-					into.add(new Shape(result.getString("shape"), result.getLong("total"), result.getLong("distinct_values"),
-							strings(result.getArray("examples"))));
+					into.add(new ColumnShape(profileId, into.size(), result.getString("shape"), result.getLong("total"),
+							result.getLong("distinct_values"), strings(result.getArray("examples"))));
 					shapeCount = result.getLong("shape_count");
 				}
 			}
 		}
 		return shapeCount;
-	}
-
-	private static List<String> samples(DuckDbSession session, LakeTable table, LakeColumn column) throws SQLException {
-		List<String> samples = new ArrayList<>();
-		String notBlank = column.isText() ? "AND trim(s) <> ''" : "";
-		try (PreparedStatement statement = session.connection()
-			.prepareStatement(SAMPLES.formatted(column.sql(), table.sql(), notBlank));
-				ResultSet result = statement.executeQuery()) {
-			while (result.next())
-				samples.add(result.getString(1));
-		}
-		return samples;
 	}
 
 	/** A DuckDB LIST of VARCHAR. */

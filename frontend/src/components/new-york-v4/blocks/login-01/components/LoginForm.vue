@@ -30,6 +30,8 @@ const props = defineProps<{
   flow: LoginFlow
   loading?: boolean
   error?: string
+  /** Values to start with, e.g. the dev user. An identifier from the flow wins. */
+  defaults?: { identifier: string, password: string }
 }>()
 
 const emit = defineEmits<{
@@ -43,7 +45,10 @@ const schema = z.object({
 
 const form = useForm({
   validationSchema: schema,
-  initialValues: { identifier: nodeValue(props.flow, "identifier") ?? "", password: "" },
+  initialValues: {
+    identifier: nodeValue(props.flow, "identifier") ?? props.defaults?.identifier ?? "",
+    password: props.defaults?.password ?? "",
+  },
 })
 useFlowErrors(form, () => props.flow, { identifier: "identifier", password: "password" })
 

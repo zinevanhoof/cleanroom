@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.zinevanhoof.cleanroom.duckdb.CellMatch;
 import com.zinevanhoof.cleanroom.duckdb.LakeColumn;
 import com.zinevanhoof.cleanroom.duckdb.LakeSnapshot;
 import com.zinevanhoof.cleanroom.duckdb.LakeTable;
@@ -15,6 +16,7 @@ import com.zinevanhoof.cleanroom.lake.LakeConnections;
 import com.zinevanhoof.cleanroom.lake.LakeSettings;
 import lombok.extern.slf4j.Slf4j;
 import org.duckdb.DuckDBConnection;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
 import org.springframework.stereotype.Component;
@@ -71,6 +73,110 @@ public class LakeReader implements DisposableBean {
 			}
 		}
 		return rows;
+	}
+
+	/**
+	 * One column of a preview: the cells an input selects in it, and (with a value) which of those do not have the value
+	 * yet, so would change.
+	 */
+	public record PreviewColumn(LakeColumn column, CellMatch match, @Nullable CellMatch differs) {
+	}
+
+	/**
+	 * @param selected per column (in the order asked), how many cells the input selects
+	 * @param changed  per column, how many of those would change; null for a column without {@code differs}
+	 * @param samples  the first selected rows, in row order
+	 * @param counts   per extra match asked for, how many rows it matches
+	 */
+	public record Preview(List<Long> selected, List<@Nullable Long> changed, List<SampleRow> samples, List<Long> counts) {
+	}
+
+	/**
+	 * @param row   the row number in the version (from 0)
+	 * @param cells the selected cells of the row, with their values in string form (NULL as null)
+	 */
+	public record SampleRow(long row, List<SampleCell> cells) {
+	}
+
+	public record SampleCell(int position, @Nullable String before) {
+	}
+
+	/**
+	 * Counts the cells an input selects (and would change) per column, in one pass over the version, and reads the
+	 * first {@code sampleRows} rows that have a selected cell.
+	 *
+	 * @param extra other matches to count in the same pass, e.g. one part of the input
+	 */
+	public Preview preview(LakeTable table, LakeSnapshot snapshot, List<PreviewColumn> columns, List<CellMatch> extra,
+			int sampleRows) throws SQLException {
+		if (columns.isEmpty())
+			return new Preview(List.of(), List.of(), List.of(), extra.stream().map(match -> 0L).toList());
+		String from = table.sqlAt(snapshot.snapshotId());
+		List<String> counts = new ArrayList<>();
+		List<CellMatch> countMatches = new ArrayList<>();
+		for (PreviewColumn column : columns) {
+			counts.add("count(*) FILTER (WHERE %s)".formatted(column.match().sql()));
+			countMatches.add(column.match());
+			if (column.differs() != null) {
+				counts.add("count(*) FILTER (WHERE %s AND %s)".formatted(column.match().sql(), column.differs().sql()));
+				countMatches.add(column.match());
+				countMatches.add(column.differs());
+			}
+		}
+		for (CellMatch match : extra) {
+			counts.add("count(*) FILTER (WHERE %s)".formatted(match.sql()));
+			countMatches.add(match);
+		}
+		List<Long> extraCounts = new ArrayList<>();
+		List<Long> selected = new ArrayList<>();
+		List<@Nullable Long> changed = new ArrayList<>();
+		List<SampleRow> samples = new ArrayList<>();
+		try (Connection connection = connection()) {
+			try (PreparedStatement statement = connection.prepareStatement(
+					"SELECT %s FROM %s".formatted(String.join(", ", counts), from))) {
+				bind(statement, 1, countMatches);
+				try (ResultSet result = statement.executeQuery()) {
+					result.next();
+					int index = 1;
+					for (PreviewColumn column : columns) {
+						selected.add(result.getLong(index++));
+						changed.add(column.differs() == null ? null : result.getLong(index++));
+					}
+					for (int i = 0; i < extra.size(); i++)
+						extraCounts.add(result.getLong(index++));
+				}
+			}
+			List<String> select = new ArrayList<>(List.of("rowid - ?"));
+			List<CellMatch> selectMatches = new ArrayList<>();
+			for (PreviewColumn column : columns) {
+				select.add("CAST(%s AS VARCHAR)".formatted(column.column().sql()));
+				select.add(column.match().sql());
+				selectMatches.add(column.match());
+			}
+			CellMatch any = CellMatch.anyOf(columns.stream().map(PreviewColumn::match).toList());
+			try (PreparedStatement statement = connection.prepareStatement("SELECT %s FROM %s WHERE %s ORDER BY rowid LIMIT %d"
+				.formatted(String.join(", ", select), from, any.sql(), sampleRows))) {
+				statement.setLong(1, snapshot.firstRowId());
+				int index = bind(statement, 2, selectMatches);
+				any.bind(statement, index);
+				try (ResultSet result = statement.executeQuery()) {
+					while (result.next()) {
+						List<SampleCell> cells = new ArrayList<>();
+						for (int i = 0; i < columns.size(); i++)
+							if (result.getBoolean(3 + 2 * i))
+								cells.add(new SampleCell(columns.get(i).column().position(), result.getString(2 + 2 * i)));
+						samples.add(new SampleRow(result.getLong(1), cells));
+					}
+				}
+			}
+		}
+		return new Preview(selected, changed, samples, extraCounts);
+	}
+
+	private static int bind(PreparedStatement statement, int index, List<CellMatch> matches) throws SQLException {
+		for (CellMatch match : matches)
+			index = match.bind(statement, index);
+		return index;
 	}
 
 	/**

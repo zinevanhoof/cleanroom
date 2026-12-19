@@ -11,7 +11,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
  */
 public record LakeColumn(int position, String name, String type) {
 
-	/** Text: blanks and spelling variants only exist here. */
+	/** Text: blanks only exist here. */
 	@JsonIgnore
 	public boolean isText() {
 		return type.equals("VARCHAR");

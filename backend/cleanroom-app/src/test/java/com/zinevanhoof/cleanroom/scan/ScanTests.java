@@ -3,12 +3,9 @@ package com.zinevanhoof.cleanroom.scan;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 
 import com.zinevanhoof.cleanroom.Browser;
 import com.zinevanhoof.cleanroom.KratosTestSupport;
@@ -27,8 +24,8 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Scans through the API: starting, reading and discarding one, and the rules around them (owner scoping, a ready
- * dataset, one active job). Worker results are written to the database directly (the worker is off, so queued jobs
+ * Scans through the API: drafting, starting, reading and discarding one, and the rules around them (owner scoping, a
+ * ready dataset, one active job). Worker results are written to the database directly (the worker is off, so queued jobs
  * stay QUEUED).
  */
 @SpringBootTest
@@ -58,44 +55,86 @@ class ScanTests {
 	JdbcClient db;
 
 	@Test
-	void startingAScanQueuesItOnTheCurrentVersion() throws Exception {
+	void aNewScanIsADraftUntilItIsStarted() throws Exception {
 		Browser user = browser();
 		UUID datasetId = ready(user);
+		String scans = "/api/datasets/" + datasetId + "/scans";
 
-		MvcTestResult started = user.post("/api/datasets/" + datasetId + "/scans", START);
+		MvcTestResult drafted = user.post(scans, START);
 
-		assertThat(started).hasStatus(HttpStatus.CREATED).bodyJson()
-			.hasPathSatisfying("$.scope", scope -> scope.assertThat().isNull())
+		assertThat(drafted).hasStatus(HttpStatus.CREATED).bodyJson()
+			.hasPathSatisfying("$.status", status -> status.assertThat().isEqualTo("DRAFT"))
+			.hasPathSatisfying("$.scope", scope -> scope.assertThat().isNull());
+		UUID scanId = id(drafted);
+		assertThat(db.sql("SELECT count(*) FROM job WHERE scan_id = ?").param(scanId).query(Long.class).single()).isZero();
+		assertThat(user.get("/api/datasets/" + datasetId)).hasStatusOk().bodyJson()
+			.hasPathSatisfying("$.phase", phase -> phase.assertThat().isEqualTo("READY"))
+			.hasPathSatisfying("$.openScans[0].status", status -> status.assertThat().isEqualTo("DRAFT"));
+
+		MvcTestResult started = user.post(scans + "/" + scanId + "/start", Map.of());
+
+		assertThat(started).hasStatus(HttpStatus.ACCEPTED).bodyJson()
 			.hasPathSatisfying("$.type", type -> type.assertThat().isEqualTo("DISGUISED_NULLS"))
 			.hasPathSatisfying("$.status", status -> status.assertThat().isEqualTo("SCANNING"))
-			.hasPathSatisfying("$.baseVersion", version -> version.assertThat().isEqualTo(1))
+			// It looks at the version that is current when its job starts.
+			.hasPathSatisfying("$.baseVersion", version -> version.assertThat().isNull())
 			.hasPathSatisfying("$.result", result -> result.assertThat().isNull());
-		UUID scanId = id(started);
 		Map<String, Object> job = db.sql("SELECT * FROM job WHERE scan_id = ?").param(scanId).query().singleRow();
 		assertThat(job).containsEntry("type", "SCAN").containsEntry("status", "QUEUED").containsEntry("dataset_id", datasetId)
 			.containsEntry("action_id", null);
-
 		assertThat(user.get("/api/datasets/" + datasetId)).hasStatusOk().bodyJson()
 			.hasPathSatisfying("$.phase", phase -> phase.assertThat().isEqualTo("WORKING"))
 			.hasPathSatisfying("$.currentVersion", version -> version.assertThat().isEqualTo(1))
 			.hasPathSatisfying("$.job.type", type -> type.assertThat().isEqualTo("SCAN"))
 			.hasPathSatisfying("$.job.scanId", id -> id.assertThat().isEqualTo(scanId.toString()))
-			.hasPathSatisfying("$.openScan.status", status -> status.assertThat().isEqualTo("SCANNING"));
+			.hasPathSatisfying("$.openScans[0].status", status -> status.assertThat().isEqualTo("SCANNING"));
+
+		// Once started it is no longer a draft.
+		assertThat(user.post(scans + "/" + scanId + "/start", Map.of())).hasStatus(HttpStatus.CONFLICT).bodyJson()
+			.hasPathSatisfying("$.error", error -> error.assertThat().isEqualTo("not_a_draft"));
+		assertThat(user.putJson(scans + "/" + scanId, Map.of("columns", List.of(1)))).hasStatus(HttpStatus.CONFLICT).bodyJson()
+			.hasPathSatisfying("$.error", error -> error.assertThat().isEqualTo("not_a_draft"));
 	}
 
 	@Test
-	void aScanCanLookAtChosenColumnsOnly() throws Exception {
+	void aDraftsColumnsCanBeChosen() throws Exception {
 		Browser user = browser();
 		UUID datasetId = ready(user);
-		String start = "/api/datasets/" + datasetId + "/scans";
+		String scans = "/api/datasets/" + datasetId + "/scans";
 
-		assertThat(user.post(start, Map.of("type", "DISGUISED_NULLS", "columns", List.of(7)))).hasStatus(HttpStatus.BAD_REQUEST);
-		assertThat(user.post(start, Map.of("type", "DISGUISED_NULLS", "columns", List.of(1, 1)))).hasStatus(HttpStatus.BAD_REQUEST);
-		assertThat(user.post(start, Map.of("columns", List.of(1)))).hasStatus(HttpStatus.BAD_REQUEST);
+		assertThat(user.post(scans, Map.of("type", "DISGUISED_NULLS", "columns", List.of(7)))).hasStatus(HttpStatus.BAD_REQUEST);
+		assertThat(user.post(scans, Map.of("type", "DISGUISED_NULLS", "columns", List.of(1, 1)))).hasStatus(HttpStatus.BAD_REQUEST);
+		assertThat(user.post(scans, Map.of("columns", List.of(1)))).hasStatus(HttpStatus.BAD_REQUEST);
 
-		assertThat(user.post(start, Map.of("type", "DISGUISED_NULLS", "columns", List.of(1)))).hasStatus(HttpStatus.CREATED)
-			.bodyJson()
+		MvcTestResult drafted = user.post(scans, Map.of("type", "DISGUISED_NULLS", "columns", List.of(1)));
+		assertThat(drafted).hasStatus(HttpStatus.CREATED).bodyJson()
 			.hasPathSatisfying("$.scope", scope -> scope.assertThat().asInstanceOf(InstanceOfAssertFactories.LIST).containsExactly(1));
+		String draft = scans + "/" + id(drafted);
+
+		// Sorted; an empty list is every column.
+		assertThat(user.putJson(draft, Map.of("columns", List.of(1, 0)))).hasStatusOk().bodyJson()
+			.hasPathSatisfying("$.scope", scope -> scope.assertThat().asInstanceOf(InstanceOfAssertFactories.LIST).containsExactly(0, 1));
+		assertThat(user.putJson(draft, Map.of("columns", List.of(7)))).hasStatus(HttpStatus.BAD_REQUEST);
+		assertThat(user.putJson(draft, Map.of("columns", List.of()))).hasStatusOk().bodyJson()
+			.hasPathSatisfying("$.scope", scope -> scope.assertThat().isNull());
+		assertThat(user.putJson(draft, Map.of("columns", List.of(0)))).hasStatusOk();
+
+		assertThat(user.post(draft + "/start", Map.of())).hasStatus(HttpStatus.ACCEPTED).bodyJson()
+			.hasPathSatisfying("$.scope", scope -> scope.assertThat().asInstanceOf(InstanceOfAssertFactories.LIST).containsExactly(0));
+	}
+
+	@Test
+	void aClosedDraftIsDeleted() throws Exception {
+		Browser user = browser();
+		UUID datasetId = ready(user);
+		UUID scanId = id(user.post("/api/datasets/" + datasetId + "/scans", START));
+
+		assertThat(user.post("/api/datasets/" + datasetId + "/scans/" + scanId + "/discard", Map.of())).hasStatus(HttpStatus.NO_CONTENT);
+
+		assertThat(db.sql("SELECT count(*) FROM scan WHERE id = ?").param(scanId).query(Long.class).single()).isZero();
+		assertThat(user.get("/api/datasets/" + datasetId)).bodyJson()
+			.hasPathSatisfying("$.openScans.length()", length -> length.assertThat().isEqualTo(0));
+		assertThat(user.post("/api/datasets/" + datasetId + "/scans/" + scanId + "/start", Map.of())).hasStatus(HttpStatus.NOT_FOUND);
 	}
 
 	@Test
@@ -113,8 +152,9 @@ class ScanTests {
 			.hasPathSatisfying("$.result.detectorAvailable", available -> available.assertThat().isEqualTo(true));
 		assertThat(user.get("/api/datasets/" + datasetId)).bodyJson()
 			.hasPathSatisfying("$.phase", phase -> phase.assertThat().isEqualTo("READY"))
-			.hasPathSatisfying("$.openScan.id", id -> id.assertThat().isEqualTo(scanId.toString()))
-			.hasPathSatisfying("$.openScan.status", status -> status.assertThat().isEqualTo("SCANNED"));
+			.hasPathSatisfying("$.openScans[0].id", id -> id.assertThat().isEqualTo(scanId.toString()))
+			.hasPathSatisfying("$.openScans[0].status", status -> status.assertThat().isEqualTo("SCANNED"))
+			.hasPathSatisfying("$.openScans[0].baseVersion", version -> version.assertThat().isEqualTo(1));
 		// Looking changes nothing: no action, no new version.
 		assertThat(db.sql("SELECT count(*) FROM action WHERE dataset_id = ?").param(datasetId).query(Long.class).single()).isZero();
 		assertThat(user.get("/api/datasets/" + datasetId + "/versions")).bodyJson()
@@ -122,25 +162,27 @@ class ScanTests {
 	}
 
 	@Test
-	void aScanCanBeDiscardedOrIsDiscardedByTheNextOne() throws Exception {
+	void severalScansStayOpenUntilTheyAreClosed() throws Exception {
 		Browser user = browser();
 		UUID datasetId = ready(user);
 		UUID first = scanned(user, datasetId);
-
 		UUID second = scanned(user, datasetId);
-		assertThat(status(first)).isEqualTo("DISCARDED");
+
+		assertThat(status(first)).isEqualTo("SCANNED");
+		assertThat(user.get("/api/datasets/" + datasetId)).bodyJson()
+			.hasPathSatisfying("$.openScans.length()", length -> length.assertThat().isEqualTo(2))
+			.hasPathSatisfying("$.openScans[0].id", id -> id.assertThat().isEqualTo(first.toString()));
 
 		assertThat(user.post("/api/datasets/" + datasetId + "/scans/" + second + "/discard", Map.of())).hasStatus(HttpStatus.NO_CONTENT);
 		assertThat(status(second)).isEqualTo("DISCARDED");
-		assertThat(user.post("/api/datasets/" + datasetId + "/scans/" + second + "/discard", Map.of()))
-			.hasStatus(HttpStatus.CONFLICT).bodyJson()
-			.hasPathSatisfying("$.error", error -> error.assertThat().isEqualTo("scan_not_ready"));
+		// Closing twice is fine.
+		assertThat(user.post("/api/datasets/" + datasetId + "/scans/" + second + "/discard", Map.of())).hasStatus(HttpStatus.NO_CONTENT);
 		assertThat(user.get("/api/datasets/" + datasetId)).bodyJson()
-			.hasPathSatisfying("$.openScan", open -> open.assertThat().isNull());
+			.hasPathSatisfying("$.openScans.length()", length -> length.assertThat().isEqualTo(1));
 	}
 
 	@Test
-	void aScanCanOnlyRunOnAReadyDatasetWithoutAnotherJob() throws Exception {
+	void scansOfAReadyDatasetQueueUpAndAQueuedOneCanBeClosed() throws Exception {
 		Browser user = browser();
 		UUID uploaded = user.uploadAndConfirm("customers.csv", CSV);
 		assertThat(user.post("/api/datasets/" + uploaded + "/scans", START))
@@ -148,28 +190,69 @@ class ScanTests {
 			.hasPathSatisfying("$.error", error -> error.assertThat().isEqualTo("dataset_not_ready"));
 		new WorkerResults(db).profiled(uploaded);
 
-		UUID scanId = id(user.post("/api/datasets/" + uploaded + "/scans", START));
-		// Its SCAN job is still queued.
-		assertThat(user.post("/api/datasets/" + uploaded + "/scans", START))
-			.hasStatus(HttpStatus.CONFLICT).bodyJson()
-			.hasPathSatisfying("$.error", error -> error.assertThat().isEqualTo("too_many_active_jobs"));
-		assertThat(user.post("/api/datasets/" + uploaded + "/scans/" + scanId + "/discard", Map.of()))
-			.hasStatus(HttpStatus.CONFLICT).bodyJson()
-			.hasPathSatisfying("$.error", error -> error.assertThat().isEqualTo("scan_not_ready"));
+		UUID first = started(user, uploaded);
+		UUID second = started(user, uploaded);
+		assertThat(db.sql("SELECT count(*) FROM job WHERE dataset_id = ? AND status = 'QUEUED'").param(uploaded)
+			.query(Long.class).single()).isEqualTo(2);
+
+		// Closing a queued scan takes its job out of the queue.
+		assertThat(user.post("/api/datasets/" + uploaded + "/scans/" + first + "/discard", Map.of())).hasStatus(HttpStatus.NO_CONTENT);
+		assertThat(db.sql("SELECT count(*) FROM job WHERE scan_id = ?").param(first).query(Long.class).single()).isZero();
+		assertThat(user.get("/api/datasets/" + uploaded)).bodyJson()
+			.hasPathSatisfying("$.jobs.length()", length -> length.assertThat().isEqualTo(1))
+			.hasPathSatisfying("$.jobs[0].scanId", id -> id.assertThat().isEqualTo(second.toString()));
+	}
+
+	@Test
+	void aClosedScanCanBeReopenedAndOneClosedBeforeItFinishedIsQueuedAgain() throws Exception {
+		Browser user = browser();
+		UUID datasetId = ready(user);
+		UUID finished = scanned(user, datasetId);
+		UUID running = started(user, datasetId);
+		UUID queued = started(user, datasetId);
+		db.sql("UPDATE job SET status = 'RUNNING', claimed_by = 'elsewhere', heartbeat_at = now() WHERE scan_id = ?")
+			.param(running).update();
+
+		for (UUID scan : List.of(finished, running, queued))
+			assertThat(user.post("/api/datasets/" + datasetId + "/scans/" + scan + "/discard", Map.of())).hasStatus(HttpStatus.NO_CONTENT);
+		// The running scan's job goes too: its worker finds its claim gone and discards its work.
+		assertThat(db.sql("SELECT count(*) FROM job WHERE scan_id IN (?, ?)").params(running, queued)
+			.query(Long.class).single()).isZero();
+
+		// A finished scan comes back as it was.
+		assertThat(user.post("/api/datasets/" + datasetId + "/scans/" + finished + "/reopen", Map.of())).hasStatusOk().bodyJson()
+			.hasPathSatisfying("$.status", status -> status.assertThat().isEqualTo("SCANNED"))
+			.hasPathSatisfying("$.baseVersion", version -> version.assertThat().isEqualTo(1))
+			.hasPathSatisfying("$.result.type", type -> type.assertThat().isEqualTo("DISGUISED_NULLS"));
+		// One closed while running or queued is queued again, at the back, in the order they were reopened.
+		assertThat(user.post("/api/datasets/" + datasetId + "/scans/" + queued + "/reopen", Map.of())).hasStatusOk().bodyJson()
+			.hasPathSatisfying("$.status", status -> status.assertThat().isEqualTo("SCANNING"));
+		assertThat(user.post("/api/datasets/" + datasetId + "/scans/" + running + "/reopen", Map.of())).hasStatusOk().bodyJson()
+			.hasPathSatisfying("$.status", status -> status.assertThat().isEqualTo("SCANNING"))
+			.hasPathSatisfying("$.baseVersion", version -> version.assertThat().isNull());
+		String queuedId = queued.toString();
+		String runningId = running.toString();
+		assertThat(user.get("/api/datasets/" + datasetId)).bodyJson()
+			.hasPathSatisfying("$.jobs.length()", length -> length.assertThat().isEqualTo(2))
+			.hasPathSatisfying("$.jobs[0].scanId", id -> id.assertThat().isEqualTo(queuedId))
+			.hasPathSatisfying("$.jobs[0].status", status -> status.assertThat().isEqualTo("QUEUED"))
+			.hasPathSatisfying("$.jobs[1].scanId", id -> id.assertThat().isEqualTo(runningId))
+			.hasPathSatisfying("$.openScans.length()", length -> length.assertThat().isEqualTo(3));
+
+		// Reopening an open scan changes nothing.
+		assertThat(user.post("/api/datasets/" + datasetId + "/scans/" + finished + "/reopen", Map.of())).hasStatusOk();
+		assertThat(db.sql("SELECT count(*) FROM job WHERE scan_id = ? AND status = 'QUEUED'").param(finished)
+			.query(Long.class).single()).isZero();
 	}
 
 	@Test
 	void eventStreamFollowsAScansJobUntilItIsDone() throws Exception {
 		Browser user = browser();
 		UUID datasetId = ready(user);
-		UUID scanId = id(user.post("/api/datasets/" + datasetId + "/scans", START));
+		UUID scanId = started(user, datasetId);
 
-		CompletableFuture.runAsync(() -> new WorkerResults(db).scanned(scanId, RESULT),
-				CompletableFuture.delayedExecutor(1500, TimeUnit.MILLISECONDS));
-		MvcTestResult stream = mvc.get().uri("/api/datasets/" + datasetId + "/events").cookie(user.session.cookie())
-			.exchange(Duration.ofSeconds(15));
+		String body = user.events(datasetId, () -> new WorkerResults(db).scanned(scanId, RESULT));
 
-		String body = stream.getResponse().getContentAsString();
 		assertThat(body.indexOf("\"phase\":\"WORKING\"")).isNotNegative().isLessThan(body.indexOf("\"phase\":\"READY\""));
 	}
 
@@ -182,6 +265,8 @@ class ScanTests {
 
 		String base = "/api/datasets/" + datasetId;
 		assertThat(other.post(base + "/scans", START)).hasStatus(HttpStatus.NOT_FOUND);
+		assertThat(other.putJson(base + "/scans/" + scanId, Map.of())).hasStatus(HttpStatus.NOT_FOUND);
+		assertThat(other.post(base + "/scans/" + scanId + "/start", Map.of())).hasStatus(HttpStatus.NOT_FOUND);
 		assertThat(other.get(base + "/scans/" + scanId)).hasStatus(HttpStatus.NOT_FOUND);
 		assertThat(other.post(base + "/scans/" + scanId + "/discard", Map.of())).hasStatus(HttpStatus.NOT_FOUND);
 		// A scan id from another dataset is not found either.
@@ -201,11 +286,18 @@ class ScanTests {
 		return datasetId;
 	}
 
+	/** Drafted and started: its SCAN job is queued. */
+	private UUID started(Browser user, UUID datasetId) throws Exception {
+		MvcTestResult drafted = user.post("/api/datasets/" + datasetId + "/scans", START);
+		assertThat(drafted).hasStatus(HttpStatus.CREATED);
+		UUID scanId = id(drafted);
+		assertThat(user.post("/api/datasets/" + datasetId + "/scans/" + scanId + "/start", Map.of())).hasStatus(HttpStatus.ACCEPTED);
+		return scanId;
+	}
+
 	/** Started, and its result written as the worker would. */
 	private UUID scanned(Browser user, UUID datasetId) throws Exception {
-		MvcTestResult started = user.post("/api/datasets/" + datasetId + "/scans", START);
-		assertThat(started).hasStatus(HttpStatus.CREATED);
-		UUID scanId = id(started);
+		UUID scanId = started(user, datasetId);
 		new WorkerResults(db).scanned(scanId, RESULT);
 		return scanId;
 	}

@@ -6,7 +6,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 import com.zinevanhoof.cleanroom.config.WorkerProperties;
-import com.zinevanhoof.cleanroom.job.JobStore.Claim;
+import com.zinevanhoof.cleanroom.job.JobClaims.Claim;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -27,11 +27,11 @@ public class JobHeartbeats {
 	private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(
 			Thread.ofPlatform().name("job-heartbeat").daemon().factory());
 
-	private final JobStore jobs;
+	private final JobClaims jobs;
 
 	private final long intervalMillis;
 
-	public JobHeartbeats(JobStore jobs, WorkerProperties properties) {
+	public JobHeartbeats(JobClaims jobs, WorkerProperties properties) {
 		this.jobs = jobs;
 		this.intervalMillis = properties.heartbeatInterval().toMillis();
 	}

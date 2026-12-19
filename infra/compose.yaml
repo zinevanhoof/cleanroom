@@ -73,15 +73,37 @@ services:
       kratos-migrate:
         condition: service_completed_successfully
     restart: unless-stopped
+  # Creates the dev user dev@cleanroom.dev / cleanroom-dev (see kratos/seed.sh). Idempotent.
+  # Stays running and turns healthy once done, so `docker compose up --wait` (Spring Boot) waits for it.
+  kratos-seed:
+    image: "curlimages/curl:8.17.0"
+    entrypoint: ["/bin/sh", "/seed.sh"]
+    volumes:
+      - "./kratos/seed.sh:/seed.sh:ro"
+      - "./kratos/seed-identity.json:/seed-identity.json:ro"
+    depends_on:
+      - kratos
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    restart: on-failure
+  # Mail UI for Kratos' verification and recovery codes. Spring Boot ignores it (the label): only Kratos uses it.
   mailslurper:
     image: "oryd/mailslurper:latest-smtps"
+    labels:
+      org.springframework.boot.ignore: "true"
     ports:
       - "4436:4436" # web UI
       - "4437:4437" # API
   # Database viewer on http://localhost:5050 (no login). The Postgres server is pre-registered;
-  # its password is `secret` (asked once, then saved).
+  # its password is `secret` (asked once, then saved). Spring Boot ignores it (the label): the app doesn't use it,
+  # and its readiness check would hold the app's start ~15s while pgAdmin's web server boots.
   pgadmin:
     image: "dpage/pgadmin4:latest"
+    labels:
+      org.springframework.boot.ignore: "true"
     environment:
       PGADMIN_DEFAULT_EMAIL: "admin@cleanroom.dev"
       PGADMIN_DEFAULT_PASSWORD: "secret"
